@@ -2,9 +2,8 @@ import Hero from "./Hero";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import Link from "next/link";
-import {
-  ArrowRight,
-} from "@phosphor-icons/react/ssr";
+import Image from "next/image";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 
 import { projects } from "./projects/data";
 import ContactBanner from "./ContactBanner";
@@ -28,7 +27,8 @@ export default function Home() {
               what we learn, and leaving every place better than we found it.
             </p>
             <Link className="arrow-link" href="/about">
-              Meet Equal Horizons <ArrowRight aria-hidden="true" weight="bold" />
+              Meet Equal Horizons{" "}
+              <ArrowRight aria-hidden="true" weight="bold" />
             </Link>
           </div>
         </div>
@@ -38,9 +38,16 @@ export default function Home() {
         <div className="shell">
           <div className="section-heading">
             <div>
-              <h2>Build in the open.<br /><span>Leave a trail.</span></h2>
+              <h2>
+                Build in the open.
+                <br />
+                <span>Leave a trail.</span>
+              </h2>
             </div>
-            <p>Our work is practical, generous, and made to be picked up by anyone.</p>
+            <p>
+              Our work is practical, generous, and made to be picked up by
+              anyone.
+            </p>
             <Link className="arrow-link" href="/projects">
               See our projects <ArrowRight aria-hidden="true" weight="bold" />
             </Link>
@@ -49,19 +56,25 @@ export default function Home() {
             {projects.map((project) => {
               const ProjectIcon = project.icon;
               return (
-                <article className={`project-card ${project.tone}`} key={project.number}>
-                <div className="project-top">
-                  <span className="project-number">{project.number}</span>
-                  <span className="project-mark" aria-hidden="true">
-                    <ProjectIcon weight="bold" />
-                  </span>
-                </div>
-                <span className="project-label">Open invitation</span>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <Link href={`/projects/${project.slug}`} aria-label={`Learn more about ${project.title}`}>
-                  Learn more <ArrowRight aria-hidden="true" weight="bold" />
-                </Link>
+                <article
+                  className={`project-card ${project.tone}`}
+                  key={project.number}
+                >
+                  <div className="project-top">
+                    <span className="project-number">{project.number}</span>
+                    <span className="project-mark" aria-hidden="true">
+                      <ProjectIcon weight="bold" />
+                    </span>
+                  </div>
+                  <span className="project-label">Open invitation</span>
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    aria-label={`Learn more about ${project.title}`}
+                  >
+                    Learn more <ArrowRight aria-hidden="true" weight="bold" />
+                  </Link>
                 </article>
               );
             })}
@@ -71,13 +84,79 @@ export default function Home() {
 
       <section className="impact section shell">
         <div className="impact-copy">
-          <h2>Small acts of care<br /><em>compound.</em></h2>
-          <p>Open source is built by people. We help more people find their footing, find each other, and keep going.</p>
+          <h2>
+            Small acts of care
+            <br />
+            <em>compound.</em>
+          </h2>
+          <p>
+            Open source is built by people. We help more people find their
+            footing, find each other, and keep going.
+          </p>
         </div>
         <div className="stats">
-          <div className="stat"><strong>100%</strong><span>open by default</span></div>
-          <div className="stat"><strong>∞</strong><span>ways to contribute</span></div>
-          <div className="stat"><strong>1</strong><span>shared horizon</span></div>
+          <div className="stat">
+            <strong>100%</strong>
+            <span>open by default</span>
+          </div>
+          <div className="stat">
+            <strong>∞</strong>
+            <span>ways to contribute</span>
+          </div>
+          <div className="stat">
+            <strong>1</strong>
+            <span>shared horizon</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="support section" id="support">
+        <div className="shell support-grid">
+          <div className="support-copy">
+            <p className="section-label">Sponsors</p>
+            <h2>
+              Our
+              <br />
+              <em>sponsors.</em>
+            </h2>
+            <p>Thank you to the organizations supporting Equal Horizons.</p>
+            <div className="sponsor-list" aria-label="Equal Horizons sponsors">
+              <div className="sponsor-card sponsor-card--om">
+                <Image
+                  src="/Media/sponsors/om-innovations.png"
+                  alt="OM Innovations"
+                  width={500}
+                  height={500}
+                />
+              </div>
+              <div className="sponsor-card sponsor-card--rad">
+                <Image
+                  src="/Media/sponsors/rad-innovations.png"
+                  alt="RAD Innovations"
+                  width={2000}
+                  height={2000}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="donation-card">
+            <div className="donation-card__heading">
+              <p className="section-label">Donate</p>
+              <h3>Donate to Equal Horizons</h3>
+            </div>
+            <iframe
+              src="https://hcb.hackclub.com/donations/start/equal-horizons"
+              title="Donate to Equal Horizons"
+              className="donation-frame"
+              name="donateFrame"
+              scrolling="yes"
+              frameBorder="0"
+              marginHeight="0"
+              marginWidth="0"
+              allowFullScreen
+            />
+          </div>
         </div>
       </section>
 
