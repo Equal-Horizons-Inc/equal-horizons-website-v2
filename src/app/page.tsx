@@ -152,8 +152,8 @@ export default function Home() {
               name="donateFrame"
               scrolling="yes"
               frameBorder="0"
-              marginHeight="0"
-              marginWidth="0"
+              marginHeight={0}
+              marginWidth={0}
               allowFullScreen
             />
           </div>
