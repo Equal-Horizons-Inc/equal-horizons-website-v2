@@ -95,23 +95,41 @@ h1 em, h2 em { color: var(--violet); font-style: normal; }
 
 .section { padding-top: 135px; padding-bottom: 135px; }
 .section-label { color: var(--violet-dark); }
-.about-hero { padding-top: 150px; padding-bottom: 120px; }
-.about-hero__content { max-width: 820px; }
-.about-hero h1 { margin: 0 0 30px; font-size: clamp(56px, 8vw, 108px); }
-.about-hero h1 em { color: var(--violet); font-style: normal; }
-.about-hero p { max-width: 620px; color: var(--graphite); font-size: 20px; line-height: 1.6; margin: 0; }
-.about-founders { padding-top: 90px; }
-.about-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 46px; }
+.about-hero {
+  padding: 64px 0 72px;
+  color: var(--ink);
+  background: #e6def4;
+  border-bottom: 3px solid #785a92;
+}
+.about-hero__content h1 {
+  max-width: 900px;
+  margin: 0 0 20px;
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.about-hero h1 em { color: #604679; font-style: normal; }
+.about-hero p { max-width: 620px; color: var(--graphite); font-size: 20px; line-height: 1.55; margin: 0; }
+.about-founders { padding-top: 64px; padding-bottom: 96px; }
+.about-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 34px; }
 .about-kicker { max-width: 190px; color: var(--graphite); font: 600 12px/1.5 var(--font-label); text-transform: uppercase; letter-spacing: .08em; margin: 0; }
 .about-section-heading h2 { margin: 0; }
-.founder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.founder-card { min-height: 280px; padding: 26px; background: var(--cream); border: 1px solid rgba(41,76,98,.14); transition: transform var(--motion-duration) var(--motion-ease), box-shadow var(--motion-duration) var(--motion-ease); }
-.founder-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(19,35,59,.08); }
-.founder-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--violet-dark); }
-.founder-link { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(41,76,98,.2); border-radius: 50%; transition: color var(--motion-duration) var(--motion-ease), background var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease); }
-.founder-link:hover { color: var(--paper); background: var(--violet); transform: translateY(-2px); }
+.founder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.founder-card {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.founder-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--ink); }
+.founder-link { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--ink); }
+.founder-link:hover { color: var(--cream); background: var(--ink); }
 .founder-link svg { width: 22px; height: 22px; }
-.founder-initials { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid var(--ink); border-radius: 50%; font: 600 13px var(--font-label); }
+.founder-initials { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid var(--ink); background: var(--sun); font: 600 13px var(--font-label); }
 .founder-card h3 { max-width: 380px; margin: auto 0 12px; font-size: clamp(28px, 3vw, 42px); line-height: 1; }
 .founder-card p { color: var(--graphite); font-size: 15px; line-height: 1.5; margin: 0; }
 .about-contact { padding: 90px 0; color: var(--cream); background: var(--ink); }
@@ -227,9 +245,10 @@ h2 { font-size: clamp(46px, 5vw, 70px); line-height: .98; margin-bottom: 0; font
   .hero-note { bottom: 25px; }
   .scroll-cue { display: none; }
   .section { padding-top: 90px; padding-bottom: 90px; }
-  .about-hero { padding-top: 90px; padding-bottom: 70px; }
-  .about-hero h1 { font-size: clamp(48px, 14vw, 72px); }
+  .about-hero { padding: 40px 0 46px; }
+  .about-hero__content h1 { font-size: clamp(42px, 11vw, 68px); }
   .about-hero p { font-size: 17px; }
+  .about-founders { padding-top: 40px; padding-bottom: 64px; }
   .about-section-heading { display: block; margin-bottom: 30px; }
   .about-kicker { margin-bottom: 18px; }
   .founder-grid { grid-template-columns: 1fr; }
@@ -1095,36 +1114,18 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
   border-color: var(--cream);
 }
 
-/* Shared palette for the project and participation pages. */
-.projects-hero,
-.involved-hero {
-  color: #f7f3ea;
-  background: #1f3448;
-  border-bottom: 3px solid #e58f74;
+/* Pastel headers share navy text and a distinct accent for each section. */
+.projects-hero {
+  color: var(--ink);
+  background: #dce9ef;
+  border-bottom: 3px solid #52758a;
 }
-
-.projects-hero .section-label,
-.involved-hero .section-label {
-  color: #e8a08a;
-}
-
-.projects-hero h1,
-.involved-hero h1 {
-  color: #f7f3ea;
-}
-
-.projects-hero h1 em,
-.involved-hero h1 em {
-  color: #e8a08a;
-}
+.projects-hero h1 { color: var(--ink); }
+.projects-hero h1 em { color: #31546a; }
+.projects-hero p { color: var(--graphite); }
 
 .heading-nowrap {
   white-space: nowrap;
-}
-
-.projects-hero p,
-.involved-hero p {
-  color: #d7e1e5;
 }
 
 .featured-project--violet {
@@ -1150,26 +1151,26 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
 }
 
 .get-involved-page .involved-hero {
-  color: #fff8ef;
-  background: #2f4a45;
-  border-bottom-color: #f2b880;
+  color: var(--ink);
+  background: #dce9d8;
+  border-bottom-color: #668667;
 }
 
 .get-involved-page .involved-hero h1 {
-  color: #fff8ef;
+  color: var(--ink);
 }
 
 .get-involved-page .involved-hero h1 em {
-  color: #f2b880;
+  color: #365b46;
 }
 
 .get-involved-page .involved-hero p {
-  color: #e5e8dd;
+  color: var(--graphite);
 }
 
 .get-involved-page .involved-hero .button {
-  color: #2f4a45;
-  background: #fff8ef;
+  color: var(--cream);
+  background: var(--ink);
 }
 
 .get-involved-page .involved-ways {

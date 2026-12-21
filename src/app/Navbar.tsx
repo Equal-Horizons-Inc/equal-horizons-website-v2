@@ -8,7 +8,8 @@ import { usePathname } from "next/navigation";
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const coursesActive = pathname === "/tutorials" || pathname.startsWith("/tutorials/");
+  const currentSection = (href: string) =>
+    pathname === href || pathname?.startsWith(`${href}/`) ? "location" as const : undefined;
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -29,9 +30,9 @@ export default function Navbar() {
           className={`site-nav__links${menuOpen ? " is-open" : ""}`}
           aria-label="Main navigation"
         >
-          <Link href="/about" onClick={closeMenu}>About us</Link>
-          <Link href="/projects" onClick={closeMenu}>Our work</Link>
-          <Link href="/tutorials" onClick={closeMenu} aria-current={coursesActive ? "location" : undefined}>Courses</Link>
+          <Link href="/about" onClick={closeMenu} aria-current={currentSection("/about")}>About us</Link>
+          <Link href="/projects" onClick={closeMenu} aria-current={currentSection("/projects")}>Our work</Link>
+          <Link href="/tutorials" onClick={closeMenu} aria-current={currentSection("/tutorials")}>Courses</Link>
           <Link className="site-nav__mobile-cta" href="/get-involved" onClick={closeMenu}>
             Get involved
           </Link>

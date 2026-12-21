@@ -33,8 +33,8 @@ export default function AboutPage() {
     <main>
       <Navbar />
 
-      <section className="about-hero section shell">
-        <div className="about-hero__content">
+      <section className="about-hero">
+        <div className="shell about-hero__content">
           <h1>Open source with <em>room to grow.</em></h1>
           <p>
             Equal Horizons is a California 501(c)(3) nonprofit building and
