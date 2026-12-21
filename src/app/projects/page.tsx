@@ -26,6 +26,7 @@ const featuredProjects = [
       "An AI-powered news reporter that generates articles for board meetings and events in towns without a central news station.",
     details:
       "Newzy helps local communities document what is happening around them. It turns event information and meeting records into useful, readable reporting so residents can stay informed when local news coverage is limited.",
+    github: "https://github.com/Equal-Horizons-Inc/Newsy",
     tags: ["Local news", "AI-assisted reporting", "Community information"],
   },
 ];

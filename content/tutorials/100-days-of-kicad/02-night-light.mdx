@@ -1,0 +1,252 @@
+---
+title: Automatic Night Light
+summary: An LED that turns on when the surrounding environment gets dark.
+---
+
+## 1. What are we building?
+
+Welcome to Day 2! Today you're building a night light that has opinions about the weather. When the room is bright, it stays off. When the room gets dark, it quietly turns itself on, no button and no microcontroller required.
+
+Yesterday's 555 blinker kept time. Today's circuit actually senses the world around it, which makes it a very small step toward a very large robot uprising. (Friendly robots. Mostly.)
+
+![Finished automatic night light PCB](./images/02-night-light/finished_pcb.png)
+
+<p className="lesson-credit">Image: <a href="https://kelvin.com/kelvin-night-light-kit_842141.html">Kelvin Night Light Kit</a></p>
+
+By the end of this project, you'll understand two of the most useful ideas in electronics: the **voltage divider** and the **transistor as a switch**. You'll also design your own PCB for them, and fix those two ERC errors from Day 1 the proper way.
+
+## 2. Meet the cast
+
+Some familiar faces are back, and a few new ones have joined the show.
+
+- **Photoresistor (LDR):** The eyes of the operation. It's a resistor whose resistance changes with light: low when it's bright, very high when it's dark. It doesn't care which way around you plug it in.
+- **Transistor (2N3904):** The muscle. A tiny trickle of current into one pin lets a much bigger current flow through the other two. It's how a delicate light sensor ends up switching an LED.
+- **100 kΩ resistor:** The sensitivity dial. It teams up with the photoresistor and decides how dark the room needs to be before the light wakes up.
+- **470 Ω resistor:** The responsible adult from Day 1, back to keep the LED from burning itself out.
+- **LED:** The star, as always. It lights up when current flows through it in the right direction.
+- **Battery:** Same 9V as yesterday. No power, no show.
+
+![Photoresistor, transistor, resistors, LED, and battery connector](./images/02-night-light/components.png)
+
+<p className="lesson-credit">Image: <a href="https://www.build-electronic-circuits.com/night-light-circuit/">Build Electronic Circuits</a></p>
+
+## 3. How does the circuit work?
+
+Two ideas make this whole thing tick. Let's take them one at a time.
+
+### Idea 1: The voltage divider
+
+Put two resistors in a row between power and ground, and the point between them settles at a voltage that depends on how big each resistor is. Big resistor on the bottom? The middle voltage goes up. Small resistor on the bottom? It drops toward zero.
+
+In our circuit, the 100 kΩ resistor sits on top and the photoresistor sits on the bottom. The point between them is our **sensor node**, and its voltage is basically a "how dark is it?" signal.
+
+### Idea 2: The transistor as a switch
+
+Our NPN transistor has three pins: **base**, **collector**, and **emitter**. When the base gets around 0.7 V, the transistor starts letting current flow from the collector to the emitter. A small nudge at the base controls a much bigger flow. Think of it like a tiny handle that opens a very large faucet.
+
+We connect the sensor node to the base, and put the LED in the collector's path.
+
+### Putting it together
+
+1. **In a bright room,** the photoresistor's resistance is low. It pulls the sensor node close to 0 V, which is well below the 0.7 V the transistor needs. The transistor stays off, and so does the LED.
+2. **As the room dims,** the photoresistor's resistance climbs, and the voltage at the sensor node climbs with it.
+3. **Once the node reaches about 0.7 V,** the transistor starts to turn on, and the LED begins to glow.
+4. **In the dark,** the transistor opens up the rest of the way and the LED shines at full brightness. It fades in gradually rather than snapping on.
+5. **When the lights come back,** the whole thing runs in reverse.
+
+![Simplified night light circuit diagram](./images/02-night-light/circuit_diagram.png)
+
+<p className="lesson-credit">Diagram: <a href="https://www.build-electronic-circuits.com/night-light-circuit/">Build Electronic Circuits</a></p>
+
+Want to change how dark it has to be before the light turns on? Change the 100 kΩ resistor. A bigger resistor means the room has to get darker before the LED wakes up. A smaller one makes it more eager.
+
+**Remember:** The photoresistor is the eyes, and the transistor is the muscle. Neither one can do the job alone.
+
+## 4. Understanding the schematic
+
+A quick refresher: a schematic shows what connects to what, not where things physically sit. Today's circuit has a transistor in it, so let's meet its pins.
+
+| Pin | Name | Purpose |
+|---|---|---|
+| B | Base | The control pin. A small current here switches the transistor on. |
+| C | Collector | Where the big current comes in. The LED's path connects here. |
+| E | Emitter | Where the current leaves. This goes to ground. |
+
+Here's the full wiring list. Don't memorize it, just keep it handy while you draw:
+
+1. **+9V** connects to one end of the **100 kΩ resistor**.
+2. The other end of the **100 kΩ resistor** connects to the **photoresistor** and to the transistor's **base**. That shared point is the sensor node.
+3. The other end of the **photoresistor** connects to **GND**.
+4. **+9V** also connects to one end of the **470 Ω resistor**.
+5. The other end of the **470 Ω resistor** connects to the LED's **anode**.
+6. The LED's **cathode** connects to the transistor's **collector**.
+7. The transistor's **emitter** connects to **GND**.
+
+![Transistor pinout diagram showing base, collector, and emitter](./images/02-night-light/pinout.png)
+
+<p className="lesson-credit">Image: <a href="https://www.onsemi.com/download/data-sheet/pdf/2n3903-d.pdf">Onsemi 2N3903, 2N3904 data sheet</a></p>
+
+Pin order is not the same on every transistor. A 2N3904 and a BC547 look nearly identical but list their pins in a different order, and mixing them up is a classic way to build a board that doesn't work. Always check the datasheet for the exact part you're buying.
+
+## 5. Starting in KiCad
+
+Same drill as yesterday. Open KiCad, create a new project, and name it something like `Night_Light`.
+
+You already know a lot of keys from Day 1: <kbd>A</kbd>, <kbd>P</kbd>, <kbd>W</kbd>, <kbd>M</kbd>, <kbd>R</kbd>, <kbd>E</kbd>, <kbd>F8</kbd>, <kbd>X</kbd>, and <kbd>B</kbd>. Here are today's new ones:
+
+| Key | What it does |
+|---|---|
+| <kbd>V</kbd> | Edit a part's **v**alue, like turning a generic resistor into 100k |
+| <kbd>G</kbd> | **G**rab and drag a part while its wires stay attached (unlike <kbd>M</kbd>, which leaves the wires behind) |
+| <kbd>Del</kbd> | Delete whatever's under your cursor |
+
+## 6. Creating the schematic
+
+Open the Schematic Editor. Press <kbd>A</kbd> to open the symbol picker, then paste each search term below:
+
+| Part | Search for | How many |
+|---|---|---|
+| Transistor | `2N3904` | 1 |
+| Photoresistor | `R_Photo` | 1 |
+| Resistors | `R` | 2 (one for the divider, one for the LED) |
+| LED | `LED` | 1 |
+| Battery | `Battery_Cell` | 1 |
+
+Then press <kbd>P</kbd> to add your power symbols: `GND` and `+9V`.
+
+Next, press <kbd>V</kbd> over each resistor to set its value. The one that sits next to the photoresistor should be `100k`, and the one in the LED's path should be `470` (no k on this one!).
+
+KiCad numbers parts in the order you place them, so your labels (R1, R2, R3) may not match the screenshots. Go by the values instead.
+
+Now wire everything up using the list from section 4. Pay attention to two things:
+
+- **The transistor:** The arrow on the emitter points away from the base. That's how you know it's an NPN.
+- **The LED:** The triangle should point toward the transistor, and therefore toward ground. If it points the other way, press <kbd>R</kbd> twice to flip it.
+
+![Completed night light schematic in KiCad](./images/02-night-light/kicad-schematic.png)
+
+> **Heads up:** I took this screenshot before I fixed the 100 kΩ resistor's value, so yours should look slightly different. Make sure yours reads `100k`.
+
+### Fixing those ERC errors
+
+Remember the two power errors from Day 1 that we said not to worry about? Today you'll learn how to make them go away. KiCad complains because a battery doesn't announce itself as a power source, so we need to tell it where the power comes from:
+
+1. Press <kbd>P</kbd> and search for `PWR_FLAG`.
+2. Place one on the **GND** net and one on the **+9V** net.
+3. Run the Electrical Rules Checker (ERC).
+
+If everything is wired correctly, you should see a squeaky-clean result. A clean ERC is a satisfying thing.
+
+![Power flags placed on the GND and +9V nets, and a clean ERC result](./images/02-night-light/pwr_flag.png)
+
+## 7. Assigning footprints
+
+Open the footprint assignment tool, and give every part a home:
+
+| Part | Footprint |
+|---|---|
+| BT1 | `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical` |
+| Q1 | `Package_TO_SOT_THT:TO-92_Inline` |
+| Photoresistor | `OptoDevice:R_LDR_5.1x4.3mm_P3.4mm_Vertical` |
+| Both resistors | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal` |
+| D1 | `LED_THT:LED_D5.0mm` |
+
+Two things to double-check before you click OK:
+
+- **The photoresistor footprint has to match your actual part.** They come in several sizes, so measure the body and the lead spacing on the one you bought.
+- **The transistor footprint has to match your transistor's pinout.** This is the same trap we talked about in section 4.
+
+![KiCad footprint assignment window with all parts assigned](./images/02-night-light/footprints.png)
+
+## 8. Designing the PCB layout
+
+Open the PCB Editor, press <kbd>F8</kbd> to update the PCB from the schematic, and watch your footprints pile up in a heap again. You know the drill by now.
+
+This time, **where** you put things actually matters, because we have a sensor. Keep these in mind:
+
+- Put the photoresistor near the edge of the board, where it can see the room.
+- Keep the LED away from the photoresistor. If the LED shines on its own sensor, the sensor decides it's daytime, and the light ends up arguing with itself.
+- Keep the divider (the 100 kΩ resistor and the photoresistor) close to the transistor so the sensor node stays short.
+- Leave room for traces and for the battery connector.
+
+Here's one new key for layout:
+
+| Key | What it does |
+|---|---|
+| <kbd>G</kbd> | **G**rab and drag a footprint with its connections attached |
+
+![Night light footprints arranged in the PCB Editor](./images/02-night-light/pcb-layout.png)
+
+## 9. Routing the PCB
+
+Same as yesterday: press <kbd>X</kbd> over a pad and click your way to the next one. Route everything **except the GND pads**, which we'll handle with a copper pour in the next section.
+
+The sensor node is the interesting one this time. Three pads share that net: one end of the 100 kΩ resistor, one end of the photoresistor, and the transistor's base. Follow the ratsnest lines and connect all three.
+
+![Routed night light PCB with the GND pads left unconnected](./images/02-night-light/pcb-routed.png)
+
+## 10. Board edges, ground fill, and a signature
+
+### Challenge: do it from memory
+
+You've done this once already, so give it a go without peeking at Day 1. Here's your checklist:
+
+1. Set the grid to 1 mm.
+2. Draw the board outline on the **Edge.Cuts** layer.
+3. Add a filled zone on **F.Cu** with the net set to **GND**.
+4. Press <kbd>B</kbd> to fill it.
+
+If you get stuck, Day 1 has screenshots of every step.
+
+![Night light board with its outline and ground fill](./images/02-night-light/filled.png)
+
+> **Challenge:** The board in the routing screenshot had a DRC error, and I fixed it by moving one part. The screenshot above shows the fixed board. Can you spot which part I moved? (99% of people fail...) 
+
+### New today: add some silkscreen text
+
+Silkscreen is the white text printed on a PCB. Let's give your board a name:
+
+1. Select the **F.Silkscreen** layer.
+2. Go to **Place → Add Text**.
+3. Type a name like `NIGHT LIGHT` and click on the board where you want it.
+
+Make sure the text doesn't overlap any pads, because the pads won't get printed over.
+
+![Silkscreen text added to the board](./images/02-night-light/silkscreen.png)
+
+## 11. Final checks and fabrication
+
+First, run the Design Rules Checker (DRC) and fix any errors before calling the board finished. Then press <kbd>Alt</kbd> + <kbd>3</kbd> to admire it in the 3D Viewer.
+
+![3D render of the completed night light PCB](./images/02-night-light/3d-render.png)
+
+Once you're happy, it's time to export the files a manufacturer needs:
+
+1. Go to **File → Fabrication Outputs → Gerbers (.gbr)**.
+2. Pick an output folder, leave the default layers selected, and click **Plot**.
+3. Click **Generate Drill Files**, then **Generate Drill File** in the window that opens.
+4. Zip up the folder. That zip is what you upload to a PCB fabrication service.
+
+![Finder window showing the exported Gerber and drill files](./images/02-night-light/gerbers.png)
+
+And that's it. You've built a circuit that watches the room, thinks about it, and acts. Somewhere, a tiny photoresistor is very proud of you.
+
+## Bonus challenges
+
+- **Change the sensitivity.** Swap the 100 kΩ resistor for 47 kΩ or 220 kΩ and see how the point where the light turns on shifts.
+- **Add a dial.** Replace the 100 kΩ resistor with a trimmer potentiometer, so you can adjust the sensitivity with a screwdriver.
+- **Combine your skills.** Use Day 1's 555 blinker to make the night light blink in the dark.
+
+## What you've learned
+
+By finishing this project, you've learned how to:
+
+- Understand a voltage divider.
+- Use a transistor as a switch.
+- Read a transistor's pins, and know why the pinout matters.
+- Add power flags to get a clean ERC.
+- Choose footprints for new kinds of parts.
+- Place components with a sensor in mind.
+- Define a board outline and ground fill from memory.
+- Add silkscreen text.
+- Export Gerber and drill files.
