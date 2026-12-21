@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/ssr";
 import { notFound } from "next/navigation";
-import Navbar from "@/app/Navbar";
 import Footer from "@/app/Footer";
 import { SITE_URL } from "@/app/site-config";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -31,7 +30,6 @@ export default async function CoursePage({ params }: Props) {
   if (!course) notFound();
   return (
     <>
-      <Navbar />
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "Course",

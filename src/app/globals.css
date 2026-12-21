@@ -323,7 +323,21 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
   padding-block: 4px;
   border-bottom: 3px solid transparent;
 }
-.site-nav__links a:hover { border-bottom-color: var(--ink); }
+.site-nav__links a { position: relative; }
+.site-nav__links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+.site-nav__links a:hover::after,
+.site-nav__links a[aria-current="location"]::after { transform: scaleX(1); }
 .site-nav__mobile-cta,
 .site-nav__menu-toggle { display: none; }
 
@@ -411,7 +425,7 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
 .horizon-link:hover { color: var(--glow); }
 
 @media (prefers-reduced-motion: no-preference) {
-  main { animation: page-enter 360ms var(--motion-ease) both; }
+  .route-content { animation: page-enter 240ms var(--motion-ease); }
   .horizon-layer--clouds { animation: cloud-sway 70s ease-in-out infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -424,8 +438,8 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
   }
 }
 @keyframes page-enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: .82; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes cloud-sway {
   from { transform: translate3d(-1.5%, 0, 0); }
@@ -1279,6 +1293,16 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
   .involved-way { min-height: 0; }
 }
 
-.site-nav__links a[aria-current="location"] {
-  border-bottom-color: var(--ink);
+
+
+@media (max-width: 760px) {
+  .site-nav__links a::after { bottom: 0; height: 2px; }
+  .site-nav__links .site-nav__mobile-cta::after { display: none; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .site-nav__links.is-open { animation: nav-menu-enter 180ms var(--motion-ease) both; }
+}
+@keyframes nav-menu-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

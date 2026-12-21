@@ -1,7 +1,6 @@
 import { ArrowUpRight, BookOpenText, GithubLogo, Newspaper } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Footer from "../Footer";
-import Navbar from "../Navbar";
 import ContactBanner from "../ContactBanner";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -40,7 +39,6 @@ export const metadata: Metadata = pageMetadata({
 export default function ProjectsPage() {
   return (
     <main>
-      <Navbar />
 
       <section className="projects-hero">
         <div className="shell">

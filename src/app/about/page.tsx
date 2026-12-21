@@ -1,6 +1,5 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
-import Navbar from "../Navbar";
 import Footer from "../Footer";
 import ContactBanner from "../ContactBanner";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -31,7 +30,6 @@ export const metadata: Metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <main>
-      <Navbar />
 
       <section className="about-hero">
         <div className="shell about-hero__content">

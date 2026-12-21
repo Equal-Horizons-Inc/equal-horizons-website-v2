@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import Navbar from "./Navbar";
 import { pixel, text } from "./fonts";
 import { SITE_URL } from "./site-config";
 
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${pixel.variable} ${text.variable}`}
     >
       <body>
+        <Navbar />
         {children}
         <script
           type="application/ld+json"

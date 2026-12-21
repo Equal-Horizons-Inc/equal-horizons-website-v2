@@ -1,5 +1,4 @@
 import Hero from "./Hero";
-import Navbar from "./Navbar";
 import Footer from "./Footer";
 import Link from "next/link";
 import Image from "next/image";
@@ -11,7 +10,6 @@ import ContactBanner from "./ContactBanner";
 export default function Home() {
   return (
     <main>
-      <Navbar />
       <Hero />
 
       <section className="intro section shell" id="about">

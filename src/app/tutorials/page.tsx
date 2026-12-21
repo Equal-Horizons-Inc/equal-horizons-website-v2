@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Navbar from "../Navbar";
 import Footer from "../Footer";
 import CourseCard from "@/components/tutorials/CourseCard";
 import CourseCatalog from "@/components/tutorials/CourseCatalog";
@@ -18,7 +17,6 @@ export default function CoursesPage() {
   const courses = getCourses();
   return (
     <>
-      <Navbar />
       <main>
         <header className="courses-hero">
           <div className="shell">

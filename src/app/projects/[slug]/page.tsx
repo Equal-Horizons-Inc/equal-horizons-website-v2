@@ -6,7 +6,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "../../Footer";
-import Navbar from "../../Navbar";
 import ContactBanner from "../../ContactBanner";
 import { getProject, projects } from "../data";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -36,7 +35,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <main>
-      <Navbar />
       <section className={`project-hero project-hero--${project.tone}`}>
         <div className="shell">
           <Link className="project-back" href="/">

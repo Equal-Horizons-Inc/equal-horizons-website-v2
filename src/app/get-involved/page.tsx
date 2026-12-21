@@ -1,7 +1,6 @@
 import { ArrowUpRight, Code, HeartStraight, Megaphone } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Footer from "../Footer";
-import Navbar from "../Navbar";
 import ContactBanner from "../ContactBanner";
 import { pageMetadata } from "@/lib/page-metadata";
 
@@ -32,7 +31,6 @@ export const metadata: Metadata = pageMetadata({
 export default function GetInvolvedPage() {
   return (
     <main className="get-involved-page">
-      <Navbar />
 
       <section className="involved-hero">
         <div className="shell">
