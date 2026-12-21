@@ -3,9 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const coursesActive = pathname === "/tutorials" || pathname.startsWith("/tutorials/");
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -28,6 +31,7 @@ export default function Navbar() {
         >
           <Link href="/about" onClick={closeMenu}>About us</Link>
           <Link href="/projects" onClick={closeMenu}>Our work</Link>
+          <Link href="/tutorials" onClick={closeMenu} aria-current={coursesActive ? "location" : undefined}>Courses</Link>
           <Link className="site-nav__mobile-cta" href="/get-involved" onClick={closeMenu}>
             Get involved
           </Link>

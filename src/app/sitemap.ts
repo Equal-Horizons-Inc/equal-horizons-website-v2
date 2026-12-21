@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { projects } from "./projects/data";
 import { SITE_URL } from "./site-config";
+import { coursePath, getCourses, lessonPath } from "@/lib/tutorials";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -20,6 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${SITE_URL}/tutorials`,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/get-involved`,
       changeFrequency: "monthly",
       priority: 0.8,
@@ -32,5 +38,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...projectRoutes];
+  const courseRoutes: MetadataRoute.Sitemap = getCourses().flatMap((course) => [
+    { url: `${SITE_URL}${coursePath(course.id)}` },
+    ...course.lessons.map((lesson) => ({ url: `${SITE_URL}${lessonPath(course.id, lesson.slug)}` })),
+  ]);
+
+  return [...staticRoutes, ...projectRoutes, ...courseRoutes];
 }

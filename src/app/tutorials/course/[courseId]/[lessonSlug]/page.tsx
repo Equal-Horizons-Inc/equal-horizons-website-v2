@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/ssr";
+import { notFound } from "next/navigation";
+import Navbar from "@/app/Navbar";
+import Footer from "@/app/Footer";
+import { SITE_URL } from "@/app/site-config";
+import LessonSidebar from "@/components/tutorials/LessonSidebar";
+import LessonContent from "@/components/tutorials/LessonContent";
+import { coursePath, getCourse, getCourses, lessonPath } from "@/lib/tutorials";
+
+type Props = { params: Promise<{ courseId: string; lessonSlug: string }> };
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getCourses().flatMap((course) =>
+    course.lessons.map((lesson) => ({ courseId: course.id, lessonSlug: lesson.slug })),
+  );
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { courseId, lessonSlug } = await params;
+  const course = getCourse(courseId);
+  const lesson = course?.lessons.find(({ slug }) => slug === lessonSlug);
+  if (!course || !lesson) notFound();
+  const title = `${lesson.title} — ${course.title} — Equal Horizons`;
+  const description = lesson.summary ?? course.description;
+  const url = `${SITE_URL}${lessonPath(courseId, lessonSlug)}`;
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+}
+
+export default async function LessonPage({ params }: Props) {
+  const { courseId, lessonSlug } = await params;
+  const course = getCourse(courseId);
+  const index = course?.lessons.findIndex(({ slug }) => slug === lessonSlug) ?? -1;
+  if (!course || index < 0) notFound();
+  const lesson = course.lessons[index];
+  const previous = course.lessons[index - 1];
+  const next = course.lessons[index + 1];
+  return (
+    <>
+      <Navbar />
+      <main className="lesson-page">
+        <div className="shell lesson-layout">
+          <LessonSidebar course={course} currentSlug={lessonSlug} />
+          <article className="lesson-article">
+            <Link className="course-back" href={coursePath(courseId)}><ArrowLeft aria-hidden="true" /> {course.title}</Link>
+            <header>
+              <p className="course-kicker">Lesson {index + 1} of {course.lessons.length}</p>
+              <h1>{lesson.title}</h1>
+              {lesson.summary && <p className="lesson-summary">{lesson.summary}</p>}
+            </header>
+            <LessonContent lesson={lesson} courseId={courseId} />
+            <nav className="lesson-pagination" aria-label="Lesson navigation">
+              {previous && <Link href={lessonPath(courseId, previous.slug)}><ArrowLeft aria-hidden="true" /> Previous: {previous.title}</Link>}
+              {next && <Link className="lesson-pagination__next" href={lessonPath(courseId, next.slug)}>Next: {next.title} <ArrowRight aria-hidden="true" /></Link>}
+            </nav>
+          </article>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

@@ -73,3 +73,40 @@ npm run start
 The site can be deployed to any platform that supports Next.js. For a
 Vercel deployment, see the
 [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying).
+
+## How to add a course
+
+1. Create `content/tutorials/<course-id>/` using a lowercase, hyphenated ID such as `reading-data-charts`.
+2. Add `course.json` and a cover image in the same folder. Required fields are `title`, `description` (one sentence), and `cover` (the image filename). Optional fields are `order` (a number, lower first), `featured` (a boolean, featured courses first), and `category` (a label such as `Data literacy`, defaulting to `General`). Category filters appear when there are more than four courses across multiple categories. Reading time is estimated from lesson text at 200 words per minute. Covers may be PNG, JPEG, WebP, or GIF. A 16:9 image works best.
+3. Add at least one lesson named `01-intro.mdx`, `02-next-lesson.mdx`, and so on. The numeric prefix determines order and must be unique. The remainder becomes the URL slug and must use lowercase letters, numbers, and hyphens.
+4. Start each lesson with YAML frontmatter. `title` is required and `summary` is optional.
+
+   ```yaml
+   ---
+   title: Read the axes
+   summary: Start with the labels and units that give a chart meaning.
+   ---
+   ```
+
+5. Write the lesson in Markdown or MDX. Use headings, links, fenced code blocks with a language, and images such as `![Chart](./cover.png)`. Place local images beside the lessons. Use `<Callout title="Note">Your note here.</Callout>` for notes. For links between lessons, use the full lesson URL.
+6. Run `npm run build` to validate and generate the pages. No route or navigation changes are needed.
+
+### Formatting lessons
+
+Lessons support GitHub Flavored Markdown, including tables, strikethrough, task lists, automatic links, and footnotes. For example
+
+```md
+| Item | Description |
+| --- | --- |
+| Axis | A labeled scale |
+| Bar | A value shown by length |
+
+- [x] Read the labels
+- [ ] Compare the values
+
+~~Earlier wording~~
+```
+
+Use standard Markdown for headings, lists, images, links, blockquotes, and fenced code blocks. Use `<Callout title="Note">Your note here.</Callout>` for a highlighted note. MDX also supports elements such as `<details>` and `<summary>` for expandable sections.
+
+Use `<kbd>Ctrl</kbd> + <kbd>S</kbd>` to display keyboard shortcuts as keys in lesson text.

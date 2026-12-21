@@ -1,0 +1,8 @@
+{
+  "title": "100 Days of KiCad",
+  "description": "Learn PCB design skills with 100 hands-on KiCad projects, one everyday",
+  "cover": "Cover.png",
+  "category": "PCB Design",
+  "order": 1,
+  "featured": true
+}

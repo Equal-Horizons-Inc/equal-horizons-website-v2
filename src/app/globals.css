@@ -1277,3 +1277,7 @@ body { font-family: var(--font-text), "Avenir Next", system-ui, sans-serif; }
   .contact-banner__inner { align-items: flex-start; flex-direction: column; }
   .involved-way { min-height: 0; }
 }
+
+.site-nav__links a[aria-current="location"] {
+  border-bottom-color: var(--ink);
+}
