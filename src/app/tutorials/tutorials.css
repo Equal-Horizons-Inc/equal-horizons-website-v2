@@ -161,6 +161,9 @@
 .lesson-prose ol { list-style: decimal; }
 .lesson-prose a, .lesson-pagination a { text-decoration: underline; text-underline-offset: 3px; }
 .lesson-prose .lesson-credit { text-align: center; font-style: italic; }
+.course-breadcrumbs { margin-bottom: 20px; color: var(--graphite); font-size: 0.9rem; }
+.course-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
+.course-breadcrumbs a { text-decoration: underline; text-underline-offset: 3px; }
 .lesson-prose img {
   display: block;
   width: 100%;

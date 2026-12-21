@@ -8,6 +8,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import JsonLd from "@/components/JsonLd";
 import LessonSidebar from "@/components/tutorials/LessonSidebar";
 import LessonContent from "@/components/tutorials/LessonContent";
+import CourseBreadcrumbs from "@/components/tutorials/CourseBreadcrumbs";
 import { coursePath, getCourse, getCourses, lessonPath, mediaPath } from "@/lib/tutorials";
 
 type Props = { params: Promise<{ courseId: string; lessonSlug: string }> };
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = lesson.summary ?? course.description;
   return pageMetadata({
     title, description, path: lessonPath(courseId, lessonSlug), type: "article",
-    image: mediaPath(course.id, course.cover), imageAlt: `${course.title} cover`,
+    image: mediaPath(course.id, lesson.socialImage ?? course.cover),
+    imageAlt: lesson.socialImage ? `${lesson.title} project` : `${course.title} cover`,
   });
 }
 
@@ -48,7 +50,7 @@ export default async function LessonPage({ params }: Props) {
         name: lesson.title,
         description: lesson.summary ?? course.description,
         url: `${SITE_URL}${lessonPath(courseId, lessonSlug)}`,
-        image: `${SITE_URL}${mediaPath(course.id, course.cover)}`,
+        image: `${SITE_URL}${mediaPath(course.id, lesson.socialImage ?? course.cover)}`,
         learningResourceType: "Lesson",
         isAccessibleForFree: true,
         isPartOf: { "@type": "Course", name: course.title, url: `${SITE_URL}${coursePath(courseId)}` },
@@ -57,7 +59,12 @@ export default async function LessonPage({ params }: Props) {
         <div className="shell lesson-layout">
           <LessonSidebar course={course} currentSlug={lessonSlug} />
           <article className="lesson-article">
-            <Link className="course-back" href={coursePath(courseId)}><ArrowLeft aria-hidden="true" /> {course.title}</Link>
+            <CourseBreadcrumbs items={[
+              { label: "Home", path: "/" },
+              { label: "Courses", path: "/tutorials" },
+              { label: course.title, path: coursePath(courseId) },
+              { label: lesson.title, path: lessonPath(courseId, lessonSlug) },
+            ]} />
             <header>
               <p className="course-kicker">Lesson {index + 1} of {course.lessons.length}</p>
               <h1>{lesson.title}</h1>

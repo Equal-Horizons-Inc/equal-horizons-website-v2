@@ -11,6 +11,7 @@ export type Lesson = {
   slug: string;
   title: string;
   summary?: string;
+  socialImage?: string;
   source: string;
 };
 
@@ -93,8 +94,17 @@ function loadCourse(id: string): Course {
     }
     const title = requiredText(parsed.data.title, location, "title");
     const summary = parsed.data.summary === undefined ? undefined : requiredText(parsed.data.summary, location, "summary");
+    const socialImage = parsed.data.socialImage === undefined ? undefined : requiredText(parsed.data.socialImage, location, "socialImage");
+    if (socialImage) {
+      const parts = socialImage.split("/");
+      const imagePath = path.join(dir, socialImage);
+      if (parts.some((part) => !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(part)) ||
+          !imagePattern.test(parts[parts.length - 1]) || !existsSync(imagePath) || !statSync(imagePath).isFile()) {
+        fail(location, "socialImage must name an existing image in the course folder");
+      }
+    }
     if (!parsed.content.trim()) fail(location, "lesson body must not be empty");
-    return { order, slug, title, summary, source: parsed.content };
+    return { order, slug, title, summary, socialImage, source: parsed.content };
   }).sort((a, b) => a.order - b.order);
 
   const wordCount = lessons.reduce((total, lesson) => {

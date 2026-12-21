@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Footer from "../Footer";
 import CourseCard from "@/components/tutorials/CourseCard";
 import CourseCatalog from "@/components/tutorials/CourseCatalog";
-import { getCourses } from "@/lib/tutorials";
+import JsonLd from "@/components/JsonLd";
+import { coursePath, getCourses } from "@/lib/tutorials";
+import { SITE_URL } from "@/app/site-config";
 import { pageMetadata } from "@/lib/page-metadata";
 
 const description = "Free, practical courses from Equal Horizons. Read at your own pace and work through each lesson in order.";
@@ -17,6 +19,21 @@ export default function CoursesPage() {
   const courses = getCourses();
   return (
     <>
+      {courses.length > 0 && <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        itemListElement: courses.map((course, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: `${SITE_URL}${coursePath(course.id)}`,
+          item: {
+            "@type": "Course",
+            name: course.title,
+            description: course.description,
+            provider: { "@type": "Organization", name: "Equal Horizons", url: SITE_URL },
+          },
+        })),
+      }} />}
       <main>
         <header className="courses-hero">
           <div className="shell">

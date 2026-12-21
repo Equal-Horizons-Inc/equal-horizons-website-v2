@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { notFound } from "next/navigation";
 import Footer from "@/app/Footer";
 import { SITE_URL } from "@/app/site-config";
 import { pageMetadata } from "@/lib/page-metadata";
 import JsonLd from "@/components/JsonLd";
+import CourseBreadcrumbs from "@/components/tutorials/CourseBreadcrumbs";
 import { coursePath, getCourse, getCourses, lessonPath, mediaPath } from "@/lib/tutorials";
 
 type Props = { params: Promise<{ courseId: string }> };
@@ -43,7 +44,11 @@ export default async function CoursePage({ params }: Props) {
       <main>
         <header className="courses-hero">
           <div className="shell">
-            <Link className="course-back" href="/tutorials"><ArrowLeft aria-hidden="true" /> All courses</Link>
+            <CourseBreadcrumbs items={[
+              { label: "Home", path: "/" },
+              { label: "Courses", path: "/tutorials" },
+              { label: course.title, path: coursePath(course.id) },
+            ]} />
             <p className="course-kicker">{course.lessons.length} lessons · Free course</p>
             <h1>{course.title}</h1>
             <p>{course.description}</p>

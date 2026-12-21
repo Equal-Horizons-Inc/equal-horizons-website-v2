@@ -1,6 +1,6 @@
 {
   "title": "100 Days of KiCad",
-  "description": "Learn PCB design skills with 100 hands-on KiCad projects, one everyday",
+  "description": "Learn PCB design in KiCad through hands-on projects covering schematics, component footprints, board layout, routing, and fabrication.",
   "cover": "course-cover.png",
   "category": "PCB Design",
   "order": 1,
