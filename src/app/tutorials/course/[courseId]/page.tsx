@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import Navbar from "@/app/Navbar";
 import Footer from "@/app/Footer";
 import { SITE_URL } from "@/app/site-config";
-import { coursePath, getCourse, getCourses, lessonPath } from "@/lib/tutorials";
+import { pageMetadata } from "@/lib/page-metadata";
+import JsonLd from "@/components/JsonLd";
+import { coursePath, getCourse, getCourses, lessonPath, mediaPath } from "@/lib/tutorials";
 
 type Props = { params: Promise<{ courseId: string }> };
 export const dynamicParams = false;
@@ -18,12 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = getCourse((await params).courseId);
   if (!course) notFound();
   const title = `${course.title} — Equal Horizons`;
-  const url = `${SITE_URL}${coursePath(course.id)}`;
-  return {
-    title, description: course.description,
-    alternates: { canonical: url },
-    openGraph: { title, description: course.description, url },
-  };
+  return pageMetadata({
+    title, description: course.description, path: coursePath(course.id),
+    image: mediaPath(course.id, course.cover), imageAlt: `${course.title} cover`,
+  });
 }
 
 export default async function CoursePage({ params }: Props) {
@@ -32,6 +32,16 @@ export default async function CoursePage({ params }: Props) {
   return (
     <>
       <Navbar />
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "Course",
+        name: course.title,
+        description: course.description,
+        url: `${SITE_URL}${coursePath(course.id)}`,
+        image: `${SITE_URL}${mediaPath(course.id, course.cover)}`,
+        isAccessibleForFree: true,
+        provider: { "@type": "Organization", name: "Equal Horizons", url: SITE_URL },
+      }} />
       <main>
         <header className="courses-hero">
           <div className="shell">

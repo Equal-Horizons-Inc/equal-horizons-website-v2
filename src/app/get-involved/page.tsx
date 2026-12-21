@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Footer from "../Footer";
 import Navbar from "../Navbar";
 import ContactBanner from "../ContactBanner";
-import { SITE_URL } from "../site-config";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const waysToHelp = [
   {
@@ -23,14 +23,11 @@ const waysToHelp = [
   },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Get involved — Equal Horizons",
-  description:
-    "Find ways to contribute to Equal Horizons and help build a more open future.",
-  alternates: {
-    canonical: `${SITE_URL}/get-involved`,
-  },
-};
+  description: "Find ways to contribute to Equal Horizons and help build a more open future.",
+  path: "/get-involved",
+});
 
 export default function GetInvolvedPage() {
   return (

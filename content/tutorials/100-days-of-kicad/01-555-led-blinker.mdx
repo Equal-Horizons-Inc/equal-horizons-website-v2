@@ -11,7 +11,7 @@ The star of the show is the 555 timer, a tiny chip that has been generating repe
 
 The result? A blinking LED with no computer, no microcontroller, and not a single line of code. Just vibes and physics.
 
-![Finished 555 LED blinker PCB](./pcb-3d.png)
+![Finished 555 LED blinker PCB](./images/01-555-led-blinker/pcb-3d.png)
 
 By the end of this project, you'll know how the circuit works, you'll have drawn its schematic, arranged its components, and designed a real PCB layout in KiCad. Not bad for a Tuesday.
 
@@ -25,7 +25,7 @@ Before we design anything, let's meet the components. Every great circuit has an
 - **LED:** The one everyone came to see. It lights up when current flows through it in the correct direction. Wrong direction? It simply refuses to participate.
 - **Power supply:** Provides the electrical energy that keeps the whole circuit running. No power, no show.
 
-![555 timer IC, resistors, capacitor, LED, and power connector](./components.png)
+![555 timer IC, resistors, capacitor, LED, and power connector](./images/01-555-led-blinker/components.png)
 
 ## 3. How does the circuit work?
 
@@ -39,7 +39,7 @@ Here's the cycle:
 4. When its voltage drops to a different threshold, the output switches again.
 5. Repeat until the heat death of the universe (or you unplug it).
 
-![Simplified 555 timer astable circuit diagram](./circuit-diagram.png)
+![Simplified 555 timer astable circuit diagram](./images/01-555-led-blinker/circuit-diagram.png)
 
 The resistors and capacitor set the timing, so changing their values changes how fast the LED blinks. Swap in different parts and you can go from a lazy, hypnotic pulse to a frantic "something is definitely wrong" strobe.
 
@@ -77,7 +77,7 @@ KiCad splits the design process into two main parts:
 
 First you plan the circuit. Then you build it for real.
 
-![KiCad project window showing the schematic and PCB editors](./kicad-overview.png)
+![KiCad project window showing the schematic and PCB editors](./images/01-555-led-blinker/kicad-overview.png)
 
 ### Keys to know on day 1
 
@@ -120,11 +120,11 @@ Then press <kbd>P</kbd> to add your power symbols: `GND` and `+9V`.
 
 Now connect everything according to the astable circuit diagram. Make sure the LED is facing the right way and the power connections match your chosen 555 timer. LEDs are picky about direction, and they will not be shy about letting you know.
 
-![Completed 555 timer schematic in KiCad](./kicad-schematic.png)
+![Completed 555 timer schematic in KiCad](./images/01-555-led-blinker/kicad-schematic.png)
 
 Next, run the Electrical Rules Checker (ERC). Think of it as a very pedantic friend who reads your schematic and points out problems like unconnected pins or conflicting power connections. Annoying? A little. Helpful? Extremely. Fix the warnings that matter before moving on.
 
-![ERC window showing two power pin errors that are safe to ignore](./bad-erc.png)
+![ERC window showing two power pin errors that are safe to ignore](./images/01-555-led-blinker/bad-erc.png)
 
 If you see the two errors above, don't worry about them. KiCad is just saying it can't tell where the circuit's power comes from, because a battery doesn't announce itself as a power source. Your board will work fine.
 
@@ -136,13 +136,13 @@ For example, a through-hole 555 might use an 8-pin DIP footprint.
 
 Assign a footprint to every component, and check the real dimensions and datasheets rather than assuming every part comes in the same package. (This is the step where a lot of people order a board, receive it, and discover their resistor doesn't fit. Don't be a lot of people.)
 
-![KiCad footprint assignment window](./footprints.png)
+![KiCad footprint assignment window](./images/01-555-led-blinker/footprints.png)
 
 ## 8. Designing the PCB layout
 
 Once your schematic is done and your footprints are assigned, open the PCB Editor and update the PCB from the schematic.
 
-![Update PCB from Schematic window in KiCad](./update_from_schematic.png)
+![Update PCB from Schematic window in KiCad](./images/01-555-led-blinker/update-from-schematic.png)
 
 Prepare for a small shock: all your footprints will appear in one big heap, tangled together by thin lines called **ratsnest lines**. Those lines show which pads still need copper connections. Yes, it looks like chaos. No, you haven't broken anything.
 
@@ -162,7 +162,7 @@ Your job is to turn that heap into a sensible layout. A few guidelines:
 | <kbd>M</kbd> | **M**ove a footprint |
 | <kbd>R</kbd> | **R**otate it |
 
-![555 LED blinker footprints arranged in KiCad](./pcb-layout.png)
+![555 LED blinker footprints arranged in KiCad](./images/01-555-led-blinker/pcb-layout.png)
 
 ## 9. Routing the PCB
 
@@ -185,7 +185,7 @@ Keep an eye on:
 | <kbd>Backspace</kbd> | Undo the last segment while you're mid-route |
 | <kbd>Esc</kbd> | Stop routing |
 
-![Routed 555 LED blinker PCB with the GND pads left unconnected](./pcb-routed.png)
+![Routed 555 LED blinker PCB with the GND pads left unconnected](./images/01-555-led-blinker/pcb-routed.png)
 
 ## 10. Board edges and ground fill
 
@@ -195,14 +195,14 @@ You may have noticed that I left the GND pads unconnected in that last image. Th
 
 1. Change your grid size to 1 mm. A coarser grid makes clean edges much easier to draw.
 
-   ![Changing the grid size to 1 mm](./grid.png)
+   ![Changing the grid size to 1 mm](./images/01-555-led-blinker/grid.png)
 
 2. In the layer menu on the right, select the **Edge.Cuts** layer.
 3. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> to grab the line tool, then draw the edges of your PCB around your components. Make sure the lines connect into a closed shape.
 
 Here's how it should look when you're done:
 
-![PCB with the board outline drawn on the Edge.Cuts layer](./bordered.png)
+![PCB with the board outline drawn on the Edge.Cuts layer](./images/01-555-led-blinker/bordered.png)
 
 ### Filling in the ground
 
@@ -213,15 +213,15 @@ Now for those GND pads. Instead of routing each one by hand, we'll flood the boa
 3. Click just outside one corner of the board. Start farther out than the board edge, because you want to cover the whole thing.
 4. A properties menu will pop up. Copy the settings shown below, and make sure the net is set to **GND**.
 
-   ![Copper fill properties menu](./properties.png)
+   ![Copper fill properties menu](./images/01-555-led-blinker/properties.png)
 
 5. Draw a box around the entire board.
 
-   ![Fill box drawn around the board](./before_filled.png)
+   ![Fill box drawn around the board](./images/01-555-led-blinker/before-filled.png)
 
 6. Press <kbd>B</kbd> on your keyboard. Your PCB will paint itself, and all the ground pins will be neatly covered.
 
-![A filled board that uses the leftover copper for GND connections](./filled.png)
+![A filled board that uses the leftover copper for GND connections](./images/01-555-led-blinker/filled.png)
 
 Magic, right? That's called a copper pour, and it's how a lot of real boards handle ground.
 
@@ -233,7 +233,7 @@ Then take your board for a spin in the 3D Viewer by pressing <kbd>Alt</kbd> + <k
 
 While you admire it, check that the components fit, the board outline is correct, and the silkscreen labels are readable.
 
-![3D render of the completed 555 LED blinker PCB](./pcb-3d.png)
+![3D render of the completed 555 LED blinker PCB](./images/01-555-led-blinker/pcb-3d.png)
 
 In later days we will also learn how to generate the gerber files and get these boards made for real. For now, admire what you have done!
 

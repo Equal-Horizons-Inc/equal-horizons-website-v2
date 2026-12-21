@@ -4,16 +4,15 @@ import Footer from "../Footer";
 import CourseCard from "@/components/tutorials/CourseCard";
 import CourseCatalog from "@/components/tutorials/CourseCatalog";
 import { getCourses } from "@/lib/tutorials";
-import { SITE_URL } from "../site-config";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const description = "Free, practical courses from Equal Horizons. Read at your own pace and work through each lesson in order.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Courses — Equal Horizons",
   description,
-  alternates: { canonical: "/tutorials" },
-  openGraph: { title: "Courses — Equal Horizons", description, url: `${SITE_URL}/tutorials` },
-};
+  path: "/tutorials",
+});
 
 export default function CoursesPage() {
   const courses = getCourses();

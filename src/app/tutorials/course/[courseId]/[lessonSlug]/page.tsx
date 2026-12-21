@@ -5,9 +5,11 @@ import { notFound } from "next/navigation";
 import Navbar from "@/app/Navbar";
 import Footer from "@/app/Footer";
 import { SITE_URL } from "@/app/site-config";
+import { pageMetadata } from "@/lib/page-metadata";
+import JsonLd from "@/components/JsonLd";
 import LessonSidebar from "@/components/tutorials/LessonSidebar";
 import LessonContent from "@/components/tutorials/LessonContent";
-import { coursePath, getCourse, getCourses, lessonPath } from "@/lib/tutorials";
+import { coursePath, getCourse, getCourses, lessonPath, mediaPath } from "@/lib/tutorials";
 
 type Props = { params: Promise<{ courseId: string; lessonSlug: string }> };
 export const dynamicParams = false;
@@ -25,8 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!course || !lesson) notFound();
   const title = `${lesson.title} — ${course.title} — Equal Horizons`;
   const description = lesson.summary ?? course.description;
-  const url = `${SITE_URL}${lessonPath(courseId, lessonSlug)}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+  return pageMetadata({
+    title, description, path: lessonPath(courseId, lessonSlug), type: "article",
+    image: mediaPath(course.id, course.cover), imageAlt: `${course.title} cover`,
+  });
 }
 
 export default async function LessonPage({ params }: Props) {
@@ -40,6 +44,17 @@ export default async function LessonPage({ params }: Props) {
   return (
     <>
       <Navbar />
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        name: lesson.title,
+        description: lesson.summary ?? course.description,
+        url: `${SITE_URL}${lessonPath(courseId, lessonSlug)}`,
+        image: `${SITE_URL}${mediaPath(course.id, course.cover)}`,
+        learningResourceType: "Lesson",
+        isAccessibleForFree: true,
+        isPartOf: { "@type": "Course", name: course.title, url: `${SITE_URL}${coursePath(courseId)}` },
+      }} />
       <main className="lesson-page">
         <div className="shell lesson-layout">
           <LessonSidebar course={course} currentSlug={lessonSlug} />

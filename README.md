@@ -88,7 +88,7 @@ Vercel deployment, see the
    ---
    ```
 
-5. Write the lesson in Markdown or MDX. Use headings, links, fenced code blocks with a language, and images such as `![Chart](./cover.png)`. Place local images beside the lessons. Use `<Callout title="Note">Your note here.</Callout>` for notes. For links between lessons, use the full lesson URL.
+5. Write the lesson in Markdown or MDX. Use headings, links, fenced code blocks with a language, and images such as `![Chart](./cover.png)`. Place lesson images in `images/<lesson-number>-<lesson-slug>/`, such as `images/01-intro/`. Reference them from `01-intro.mdx` as `![Description](./images/01-intro/diagram.png)`. Use a separate folder for each lesson. Keep the course cover beside `course.json`. Use `<Callout title="Note">Your note here.</Callout>` for notes. For links between lessons, use the full lesson URL.
 6. Run `npm run build` to validate and generate the pages. No route or navigation changes are needed.
 
 ### Formatting lessons

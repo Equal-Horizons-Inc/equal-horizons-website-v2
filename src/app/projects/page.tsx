@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Footer from "../Footer";
 import Navbar from "../Navbar";
 import ContactBanner from "../ContactBanner";
-import { SITE_URL } from "../site-config";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const featuredProjects = [
   {
@@ -31,14 +31,11 @@ const featuredProjects = [
   },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects — Equal Horizons",
-  description:
-    "Explore the open-source tools, knowledge, and commons projects built by Equal Horizons.",
-  alternates: {
-    canonical: `${SITE_URL}/projects`,
-  },
-};
+  description: "Explore the open-source tools, knowledge, and commons projects built by Equal Horizons.",
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (

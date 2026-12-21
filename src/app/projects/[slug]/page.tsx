@@ -9,7 +9,7 @@ import Footer from "../../Footer";
 import Navbar from "../../Navbar";
 import ContactBanner from "../../ContactBanner";
 import { getProject, projects } from "../data";
-import { SITE_URL } from "../../site-config";
+import { pageMetadata } from "@/lib/page-metadata";
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -19,15 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const project = getProject(slug);
 
-  return project
-    ? {
-        title: `${project.shortTitle} — Equal Horizons`,
-        description: project.description,
-      alternates: {
-        canonical: `${SITE_URL}/projects/${project.slug}`,
-      },
-    }
-    : {};
+  return project ? pageMetadata({
+    title: `${project.shortTitle} — Equal Horizons`,
+    description: project.description,
+    path: `/projects/${project.slug}`,
+  }) : {};
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {

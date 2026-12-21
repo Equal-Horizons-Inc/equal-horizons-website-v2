@@ -131,14 +131,28 @@ export function lessonPath(id: string, slug: string) {
 }
 
 export function mediaPath(id: string, filename: string) {
-  return `/tutorials/media/${id}/${encodeURIComponent(filename)}`;
+  const name = filename.replace(/^\.\//, "");
+  return `/tutorials/media/${id}/${name.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 export function getCourseImages(id: string): string[] {
   if (!getCourse(id)) return [];
-  return readdirSync(path.join(root, id), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && imagePattern.test(entry.name))
-    .map((entry) => entry.name);
+  const dir = path.join(root, id);
+  const images: string[] = [];
+
+  function collect(relativeDir: string) {
+    const absoluteDir = path.join(dir, relativeDir);
+    if (!existsSync(absoluteDir)) return;
+    for (const entry of readdirSync(absoluteDir, { withFileTypes: true })) {
+      const relative = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
+      if (entry.isFile() && imagePattern.test(entry.name)) images.push(relative);
+      if (entry.isDirectory() && relativeDir) collect(relative);
+    }
+  }
+
+  collect("");
+  collect("images");
+  return images;
 }
 
 export function readCourseImage(id: string, filename: string) {

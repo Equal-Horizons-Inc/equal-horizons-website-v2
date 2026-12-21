@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 import ContactBanner from "../ContactBanner";
-import { SITE_URL } from "../site-config";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const founders = [
   {
@@ -22,14 +22,11 @@ const founders = [
   },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About — Equal Horizons",
-  description:
-    "Learn about Equal Horizons and meet its co-founders, Mithilessh Saai Bhasker and Sahil Singla.",
-  alternates: {
-    canonical: `${SITE_URL}/about`,
-  },
-};
+  description: "Learn about Equal Horizons and meet its co-founders, Mithilessh Saai Bhasker and Sahil Singla.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
