@@ -109,40 +109,41 @@ export default function Home() {
       </section>
 
       <section className="support section" id="support">
-        <div className="shell support-grid">
-          <div className="support-copy">
-            <p className="section-label">Sponsors</p>
-            <h2>
-              Our
-              <br />
-              <em>sponsors.</em>
-            </h2>
-            <p>Thank you to the organizations supporting Equal Horizons.</p>
-            <div className="sponsor-list" aria-label="Equal Horizons sponsors">
-              <div className="sponsor-card sponsor-card--om">
-                <Image
-                  src="/Media/sponsors/om-innovations.png"
-                  alt="OM Innovations"
-                  width={500}
-                  height={500}
-                />
-              </div>
-              <div className="sponsor-card sponsor-card--rad">
-                <Image
-                  src="/Media/sponsors/rad-innovations.png"
-                  alt="RAD Innovations"
-                  width={2000}
-                  height={2000}
-                />
-              </div>
+        <div className="support-sponsors">
+          <div className="shell support-sponsors__inner">
+            <div className="support-copy">
+              <h2>Our sponsors</h2>
             </div>
+            <ul className="sponsor-list" aria-label="Equal Horizons sponsors">
+              <li className="sponsor-card">
+                <Image
+                  src="/Media/sponsors/om-mark.png"
+                  alt=""
+                  width={48}
+                  height={48}
+                />
+                <span>OM Innovations</span>
+              </li>
+              <li className="sponsor-card">
+                <Image
+                  src="/Media/sponsors/rad-mark.png"
+                  alt=""
+                  width={48}
+                  height={48}
+                />
+                <span>RAD Innovations</span>
+              </li>
+            </ul>
           </div>
+        </div>
 
-          <div className="donation-card">
-            <div className="donation-card__heading">
-              <p className="section-label">Donate</p>
-              <h3>Donate to Equal Horizons</h3>
-            </div>
+        <div className="shell donation-panel">
+          <div className="donation-panel__copy">
+            <h3>Support Equal Horizons</h3>
+            <p>Help support our open source work and free learning resources.</p>
+          </div>
+          <details className="donation-details">
+            <summary>Open donation form <ArrowRight aria-hidden="true" weight="bold" /></summary>
             <iframe
               src="https://hcb.hackclub.com/donations/start/equal-horizons"
               title="Donate to Equal Horizons"
@@ -153,8 +154,9 @@ export default function Home() {
               marginHeight={0}
               marginWidth={0}
               allowFullScreen
+              loading="lazy"
             />
-          </div>
+          </details>
         </div>
       </section>
 
