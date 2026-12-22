@@ -49,7 +49,6 @@ export default async function CoursePage({ params }: Props) {
               { label: "Courses", path: "/tutorials" },
               { label: course.title, path: coursePath(course.id) },
             ]} />
-            <p className="course-kicker">{course.lessons.length} lessons · Free course</p>
             <h1>{course.title}</h1>
             <p>{course.description}</p>
             <Link className="btn course-start" href={lessonPath(course.id, course.lessons[0].slug)}>
