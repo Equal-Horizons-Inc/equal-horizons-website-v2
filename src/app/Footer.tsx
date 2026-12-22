@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="footer-inner shell">
         <div className="footer-brand-group">
           <Link className="footer-brand" href="/">
-            <span>Equal<br /><b>Horizons</b></span>
+            <span>Equal <b>Horizons</b></span>
           </Link>
           <span className="copyright">© {currentYear} Equal Horizons</span>
         </div>
