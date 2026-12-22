@@ -223,6 +223,7 @@ h2 { font-size: clamp(46px, 5vw, 70px); line-height: .98; margin-bottom: 0; font
   font: 600 17px/1 var(--font-display);
   letter-spacing: -.04em;
 }
+.footer-brand span { white-space: nowrap; }
 .footer-brand b { font-weight: 700; }
 .footer p, .copyright { color: var(--graphite); font-size: 12px; margin: 0; }
 .footer > p { justify-self: center; white-space: nowrap; }
@@ -230,6 +231,15 @@ h2 { font-size: clamp(46px, 5vw, 70px); line-height: .98; margin-bottom: 0; font
 .footer-links { justify-self: end; }
 .footer-links a { display: inline-flex; align-items: center; gap: 6px; }
 .copyright { font-family: var(--font-label); font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .footer-inner {
+    grid-template-columns: 1fr auto;
+    gap: 22px;
+  }
+  .footer > p { display: none; }
+  .footer-links { flex-wrap: wrap; }
+}
 
 @media (max-width: 760px) {
   .shell { width: min(100% - 40px, 560px); }
@@ -273,7 +283,13 @@ h2 { font-size: clamp(46px, 5vw, 70px); line-height: .98; margin-bottom: 0; font
   .footer-brand-group { gap: 14px; }
   .footer-brand { font-size: 15px; }
   .copyright { font-size: 10px; }
-  .footer-links { justify-self: start; gap: 20px; }
+  .footer-links {
+    width: 100%;
+    justify-self: start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+  }
 }
 
 /* Dusk pixel-art hero */
