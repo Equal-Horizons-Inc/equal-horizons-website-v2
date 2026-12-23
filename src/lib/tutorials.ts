@@ -12,6 +12,9 @@ export type Lesson = {
   title: string;
   summary?: string;
   socialImage?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  socialImageAlt?: string;
   source: string;
 };
 
@@ -95,6 +98,9 @@ function loadCourse(id: string): Course {
     const title = requiredText(parsed.data.title, location, "title");
     const summary = parsed.data.summary === undefined ? undefined : requiredText(parsed.data.summary, location, "summary");
     const socialImage = parsed.data.socialImage === undefined ? undefined : requiredText(parsed.data.socialImage, location, "socialImage");
+    const seoTitle = parsed.data.seoTitle === undefined ? undefined : requiredText(parsed.data.seoTitle, location, "seoTitle");
+    const seoDescription = parsed.data.seoDescription === undefined ? undefined : requiredText(parsed.data.seoDescription, location, "seoDescription");
+    const socialImageAlt = parsed.data.socialImageAlt === undefined ? undefined : requiredText(parsed.data.socialImageAlt, location, "socialImageAlt");
     if (socialImage) {
       const parts = socialImage.split("/");
       const imagePath = path.join(dir, socialImage);
@@ -104,7 +110,7 @@ function loadCourse(id: string): Course {
       }
     }
     if (!parsed.content.trim()) fail(location, "lesson body must not be empty");
-    return { order, slug, title, summary, socialImage, source: parsed.content };
+    return { order, slug, title, summary, socialImage, seoTitle, seoDescription, socialImageAlt, source: parsed.content };
   }).sort((a, b) => a.order - b.order);
 
   const wordCount = lessons.reduce((total, lesson) => {

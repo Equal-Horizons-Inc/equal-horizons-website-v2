@@ -1,0 +1,278 @@
+---
+title: Push-Button Toggle Switch in KiCad
+summary: Design a push-button toggle switch PCB in KiCad using a 555 timer, a CD4024 counter, and an LED. Learn button debouncing, routing, and fabrication.
+seoTitle: Push-Button Toggle Switch PCB in KiCad | Equal Horizons
+seoDescription: Design a push-button toggle switch PCB in KiCad with a 555 timer and CD4024 counter. Learn debouncing, schematic design, routing, and fabrication.
+socialImage: images/03-toggle-switch/3d-render.png
+socialImageAlt: 3D render of the completed push-button toggle switch PCB in KiCad
+---
+
+## 1. What are we building?
+
+Welcome to Day 3! Today you're building the most satisfying circuit so far: a button that clicks an LED on, and clicks it off again. Press, light. Press, dark. No microcontroller, no code, and no confusion about what "one press" means.
+
+That last part is harder than it sounds. A mechanical button is a surprisingly dishonest piece of hardware, and fixing that is the real lesson of the day.
+
+![Finished push-button toggle switch PCB](./images/03-toggle-switch/finished_pcb.png)
+
+> **Heads up:** This board looks a little different from the one we're about to make, but it's very close.
+
+By the end of this project, you'll understand **contact bounce**, how to clean up a messy signal with a **Schmitt trigger**, and how a **counter chip** can act as a one-bit memory. You'll also add mounting holes to your board and practice routing a more crowded PCB.
+
+## 2. Meet the cast
+
+Some old friends are back, and a few new ones have joined.
+
+- **Push button (SW1):** The only part in the circuit that your finger touches. It's also the source of all our problems, as you'll see in a moment.
+- **555 timer (U1):** Yes, the Day 1 chip is back, but this time it isn't blinking anything. It's picked up a second career as a **Schmitt trigger**, a signal cleaner-upper.
+- **Counter chip (CD4024, U2):** The memory of the operation. It counts pulses, and its first output flips every single time. Off, on, off, on.
+- **Transistor (2N3904, Q1):** The muscle from Day 2, back to switch the LED, because the counter's output is too gentle to drive it directly.
+- **Resistors and capacitors:** The calm-down team. A 100 kΩ resistor and a 100 nF capacitor smooth out the button's jitters. A 10 kΩ resistor feeds the transistor, and a 470 Ω resistor protects the LED. A second 100 nF capacitor sits by the chips and keeps their power supply steady.
+- **LED:** The star, as always.
+- **Battery:** The same 9V as before.
+
+![Push button, 555 timer, counter chip, transistor, resistors, capacitors, LED, and battery connector](./images/03-toggle-switch/components.png)
+
+## 3. How does the circuit work?
+
+Four ideas make this circuit work. Let's take them in order.
+
+### The problem: buttons are liars
+
+When you press a mechanical button, the metal contacts don't just close once. They bounce, connecting and disconnecting several times over a few milliseconds. Your finger feels one press. The circuit sees a flurry of them, like a drummer who can't stop at a single hit.
+
+A toggle circuit that counted every bounce would flip the LED on and off at random, and you'd never know whether it ended up on or off. We need to fix this before anything else.
+
+![Contact bounce compared with a clean, debounced signal](./images/03-toggle-switch/bounce.png)
+
+### Fix 1: Smooth it out
+
+A resistor and a capacitor together make an RC filter. When the button closes, the capacitor fills up almost instantly. When the contacts bounce open, it can only drain slowly through the resistor, so quick bounces barely dent its voltage. With our 100 kΩ resistor and 100 nF capacitor, draining takes around ten milliseconds, which is longer than the bouncing lasts.
+
+### Fix 2: Decide cleanly
+
+The filtered signal is calm, but it still isn't a clean on or off. The press is fast, but the release is a long, lazy ramp downward, and digital chips hate ramps. That's where a **Schmitt trigger** comes in. It has two thresholds: it only switches when the signal climbs above a high level, and only switches back when it falls below a low level. In between, it ignores everything.
+
+Here's the fun part: connect the 555's trigger and threshold pins (pins 2 and 6) together, and it behaves as a Schmitt trigger that flips its input upside down. The same chip that blinked an LED on Day 1 now cleans up button presses.
+
+### Fix 3: Remember
+
+A counter chip counts incoming pulses. The first of its outputs flips with every pulse: low, high, low, high. That output is our toggle, and it remembers its state between presses. The CD4024 counts on the **falling** edge of its clock signal, which will matter in a moment.
+
+### Putting it together
+
+1. **Idle:** A resistor holds the button's signal at 0 V, so the 555 output sits HIGH.
+2. **You press the button:** The signal shoots up, and the 555's output drops LOW. That falling edge is exactly what the counter listens for.
+3. **The counter flips:** Its first output changes state, which turns the transistor, and therefore the LED, on (or off).
+4. **The bounces happen:** The capacitor soaks them up, and the Schmitt trigger ignores them. The counter sees one clean edge.
+5. **You let go:** The signal drains away slowly, and the 555 output rises HIGH again. The counter ignores rising edges, so nothing changes.
+6. **The next press** flips everything back.
+
+**Remember:** The RC filter smooths, the Schmitt trigger decides, the counter remembers, and the transistor does the heavy lifting.
+
+> **Challenge:** Open your favorite online drawing tool (I like [JSPaint](https://jspaint.app/)) or grab a whiteboard, and try to sketch the basic circuit from memory.
+
+## 4. Understanding the schematic
+
+You already know the 555's eight pins from Day 1. Here's what we do with each of them today:
+
+| Pin | Name | What we do with it |
+|---|---|---|
+| 1 | GND | Connects to ground |
+| 2 | TRIG | Tied to pin 6. Together they're our input. |
+| 3 | OUT | Connects to the counter's clock |
+| 4 | RESET | Connects to +9V, so the chip is always enabled |
+| 5 | CTRL | Not used, so it gets a no-connect flag |
+| 6 | THRESH | Tied to pin 2 |
+| 7 | DISCH | Not used, so it gets a no-connect flag |
+| 8 | VCC | Connects to +9V |
+
+The counter has more pins, but we only care about a few of them. Pin names vary a little between libraries, so go by the names on your symbol:
+
+| Pin | Purpose |
+|---|---|
+| CLK (or CP) | The clock input. It counts falling edges. |
+| RESET (or MR) | Clears the counter when HIGH, so we tie it to ground |
+| Q1 | The first output. It flips with every pulse. |
+| Q2 to Q7 | The other outputs. We don't use them, so each gets a no-connect flag. |
+| VDD and VSS | Power. VDD goes to +9V and VSS goes to ground. |
+
+The counter's output named Q1 is not the same thing as the transistor named Q1. KiCad will give them different labels, so don't let the matching name confuse you.
+
+Here's the full wiring list. Don't memorize it, just keep it handy while you draw:
+
+1. The **push button** connects between **+9V** and a node we'll call **BUTTON**.
+2. The **100 kΩ resistor** connects between **BUTTON** and **GND**. It's the pull-down that keeps the node at 0 V when nothing is pressed.
+3. The first **100 nF capacitor** also connects between **BUTTON** and **GND**. This is the debounce capacitor.
+4. **BUTTON** connects to the **555's pins 2 and 6**, which are tied together.
+5. The 555's **pin 1** goes to **GND**, **pins 4 and 8** go to **+9V**, and **pins 5 and 7** get no-connect flags.
+6. The 555's **output (pin 3)** connects to the counter's **clock**.
+7. The counter's **VDD** goes to **+9V**, its **VSS** goes to **GND**, and its **RESET** goes to **GND**.
+8. The counter's **first output** connects to the **10 kΩ resistor**, and the other end of that resistor connects to the transistor's **base**.
+9. **+9V** connects to the **470 Ω resistor**, which connects to the LED's **anode**.
+10. The LED's **cathode** connects to the transistor's **collector**, and the transistor's **emitter** connects to **GND**.
+11. The second **100 nF capacitor** connects between **+9V** and **GND**, close to the chips.
+12. The counter's unused outputs (**Q2 to Q7**) each get a **no-connect flag**.
+
+![The pinouts of the 555 timer and the CD4024 counter](./images/03-toggle-switch/ic-pinouts.png)
+
+<p className="lesson-credit">Pinout diagrams: <a href="https://www.ti.com/lit/ds/symlink/lm555.pdf">555 timer</a> and <a href="https://www.ti.com/lit/ds/symlink/cd4024b.pdf">CD4024B</a> (Texas Instruments)</p>
+
+## 5. Starting in KiCad
+
+Same drill as before. Open KiCad, create a new project, and name it something like `Toggle_Switch`.
+
+You already know plenty of keys from the first two days. Here are today's new ones:
+
+| Key | Where | What it does |
+|---|---|---|
+| <kbd>L</kbd> | Schematic | Add a net **l**abel. Two spots with the same label are connected, with no wire needed. |
+| <kbd>Q</kbd> | Schematic | Place a **no-connect** flag on a pin you're leaving unused on purpose |
+| <kbd>A</kbd> | PCB | **A**dd a footprint directly to the board (we'll use it for mounting holes) |
+| <kbd>V</kbd> | PCB, while routing | Drop a via and hop to the other copper layer |
+
+## 6. Creating the schematic
+
+Open the Schematic Editor. Press <kbd>A</kbd> to open the symbol picker, then paste each search term below:
+
+| Part | Search for | How many |
+|---|---|---|
+| 555 timer | `LM555xN` | 1 |
+| Counter | `4024` | 1 |
+| Transistor | `2N3904` | 1 |
+| Push button | `SW_Push` | 1 |
+| Resistors | `R` | 3 |
+| Capacitors | `C` | 2 |
+| LED | `LED` | 1 |
+| Battery | `Battery_Cell` | 1 |
+
+Then press <kbd>P</kbd> to add your power symbols: `GND` and `+9V`.
+
+Next, press <kbd>V</kbd> over each part to set its value:
+
+- The resistor between the BUTTON node and ground is `100k`.
+- The resistor that feeds the transistor's base is `10k`.
+- The resistor in the LED's path is `470`.
+- Both capacitors are `100n`.
+
+KiCad numbers parts in the order you place them, so your labels (R1, R2, and so on) may not match the screenshots. Go by the values instead.
+
+Now wire everything up using the list from section 4. A few tips:
+
+- **No-connect flags:** Press <kbd>Q</kbd>, then click on each unused pin: the 555's pins 5 and 7, and the counter's outputs Q2 to Q7. Without them, ERC will complain about every one of those pins.
+- **Net labels:** For a bit of practice, don't draw a wire for the clock signal. Press <kbd>L</kbd> and give the 555's output the label `CLK`. Then press <kbd>L</kbd> again and put the same label on the counter's clock pin. KiCad treats them as the same connection.
+- **The LED:** The triangle should point toward the transistor, and therefore toward ground.
+- **Power pins:** Make sure the counter's VDD and VSS pins are connected. Some chip symbols show them in odd places.
+
+![Completed push-button toggle switch schematic in KiCad](./images/03-toggle-switch/kicad-schematic.png)
+
+You know the drill for the ERC errors by now: add a `PWR_FLAG` to the **GND** net and another to the **+9V** net, then run the Electrical Rules Checker (ERC). If everything is wired correctly, the result should be squeaky clean.
+
+## 7. Assigning footprints
+
+Open the footprint assignment tool, and give every part a home:
+
+| Part | Footprint |
+|---|---|
+| BT1 | `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical` |
+| U1 (555) | `Package_DIP:DIP-8_W7.62mm` |
+| U2 (counter) | `Package_DIP:DIP-14_W7.62mm` |
+| Q1 | `Package_TO_SOT_THT:TO-92_Inline` |
+| SW1 | `Button_Switch_THT:SW_PUSH_6mm` |
+| All three resistors | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal` |
+| Both capacitors | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` |
+| D1 | `LED_THT:LED_D5.0mm` |
+
+Two things to double-check before you click OK:
+
+- **The counter is a DIP-14, not a DIP-8.** It has fourteen legs, so don't copy the 555's footprint onto it.
+- **The button footprint has to match your actual button.** Common 6 mm tactile buttons have four legs, connected in pairs. Check the datasheet for yours.
+
+![KiCad footprint assignment window with all parts assigned](./images/03-toggle-switch/footprints.png)
+
+## 8. Designing the PCB layout
+
+Open the PCB Editor, press <kbd>F8</kbd> to update the PCB from the schematic, and watch the heap of footprints appear once again.
+
+This is the most crowded layout so far, so placement matters more than ever. Keep these in mind:
+
+- **Put the decoupling capacitor right next to the counter chip.** The chip draws power in tiny gulps every time it switches, and the capacitor acts as a little reservoir right beside it. A long trace between them defeats the purpose.
+- **Keep the debounce parts close to the 555.** The 100 kΩ resistor and the first 100 nF capacitor should sit near the 555's input pins.
+- **Put the button near the edge,** where a finger can reach it.
+- **Keep the two chips close together,** since the clock signal runs between them.
+- **Leave room for four mounting holes,** one in each corner. We'll add them in section 10.
+
+![Toggle switch footprints arranged in the PCB Editor](./images/03-toggle-switch/pcb-layout.png)
+
+## 9. Routing the PCB
+
+Same as before: press <kbd>X</kbd> over a pad and click your way to the next one. Route everything **except the GND pads**, because the copper pour will handle those.
+
+With this many connections, the front copper layer (F.Cu) can get crowded. When that happens, you have an escape hatch: through-hole pads exist on both sides of the board, so you can switch to the **B.Cu** layer in the layer menu and route some traces on the back. You can also press <kbd>V</kbd> in the middle of a route to drop a via and hop between layers.
+
+If the routing gets tangled, don't be afraid to move a footprint (press <kbd>M</kbd>) and try again. Good PCB designers rearrange parts all the time.
+
+![Routed toggle switch PCB with the GND pads left unconnected](./images/03-toggle-switch/pcb-routed.png)
+
+> **Heads up:** The little yellow dots on my board are called vias. We'll cover them in depth in the next lesson.
+
+## 10. Board edges, ground fill, and mounting holes
+
+### Challenge: do it from memory
+
+You've done this twice already, so give it a go on your own. Here's your checklist:
+
+1. Set the grid to 1 mm.
+2. Draw the board outline on the **Edge.Cuts** layer.
+3. Add a filled zone on **F.Cu** with the net set to **GND**, then press <kbd>B</kbd> to fill it.
+4. Add silkscreen text on **F.Silkscreen**. A name for the board is great, and a label like `PRESS` next to the button is even better.
+
+![Toggle switch board with its outline, ground fill, and silkscreen text](./images/03-toggle-switch/filled.png)
+
+### New today: add mounting holes
+
+Mounting holes let you screw your board into an enclosure or onto standoffs, which beats leaving it loose on your desk. They're quick to add:
+
+1. Press <kbd>A</kbd> to place a footprint, and search for `MountingHole_3.2mm_M3`.
+2. Click once in each corner of the board, inside the outline and away from other parts.
+3. Run the DRC afterward to make sure nothing is too close to a hole.
+
+Mounting holes don't appear in your schematic, and that's fine. They're just holes in the board.
+
+![Board with a mounting hole in each corner](./images/03-toggle-switch/mounting-holes.png)
+
+> **Heads up:** I made my outline too small to fit all four mounting holes, so only one made it onto my board. I challenge you to do better and fit all four on yours.
+
+## 11. Final checks and fabrication
+
+First, run the Design Rules Checker (DRC) and fix any errors before calling the board finished. Then press <kbd>Alt</kbd> + <kbd>3</kbd> to admire it in the 3D Viewer.
+
+![3D render of the completed toggle switch PCB](./images/03-toggle-switch/3d-render.png)
+
+Then export your manufacturing files exactly the way you did on Day 2: plot the Gerbers, generate the drill files, and zip up the folder.
+
+And that's it. You've built a circuit that survives the chaos of a bouncing button and remembers what you told it. Somewhere, a very tired metal contact is very proud of you.
+
+## A quirk to know about
+
+If you decide to get your board made, here's something to expect. When you first power it, the counter wakes up in a random state, so the LED might start on or off. Press the button once and it behaves perfectly from then on. If that bugs you, there's a bonus challenge below to fix it.
+
+## Bonus challenges
+
+- **Start off every time.** Add a power-on reset: connect a 100 nF capacitor from +9V to the counter's RESET pin, and replace the ground connection on RESET with a 100 kΩ resistor to ground. At power-up, the capacitor briefly holds RESET high and clears the counter.
+- **Count in binary.** Add more LEDs and transistors to the counter's other outputs. Q2 flips every second press, Q3 every fourth, and so on, so you get a tiny binary counter.
+- **Break it on purpose.** Try a much smaller debounce capacitor and see whether bounces start sneaking through.
+
+## What you've learned
+
+By finishing this project, you've learned how to:
+
+- Understand contact bounce and why it breaks naive circuits.
+- Smooth a signal with an RC filter.
+- Use a 555 as a Schmitt trigger.
+- Use a counter chip as a one-bit memory.
+- Label nets and place no-connect flags.
+- Place a decoupling capacitor sensibly.
+- Route a crowded board using both copper layers.
+- Add mounting holes.
+- Do a full design from outline to fabrication files with much less hand-holding.

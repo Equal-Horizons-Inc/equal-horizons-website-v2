@@ -25,12 +25,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = getCourse(courseId);
   const lesson = course?.lessons.find(({ slug }) => slug === lessonSlug);
   if (!course || !lesson) notFound();
-  const title = `${lesson.title} — ${course.title} — Equal Horizons`;
-  const description = lesson.summary ?? course.description;
+  const title = lesson.seoTitle ?? `${lesson.title} — ${course.title} — Equal Horizons`;
+  const description = lesson.seoDescription ?? lesson.summary ?? course.description;
   return pageMetadata({
     title, description, path: lessonPath(courseId, lessonSlug), type: "article",
     image: mediaPath(course.id, lesson.socialImage ?? course.cover),
-    imageAlt: lesson.socialImage ? `${lesson.title} project` : `${course.title} cover`,
+    imageAlt: lesson.socialImageAlt ?? (lesson.socialImage ? `${lesson.title} project` : `${course.title} cover`),
   });
 }
 
@@ -48,7 +48,8 @@ export default async function LessonPage({ params }: Props) {
         "@context": "https://schema.org",
         "@type": "LearningResource",
         name: lesson.title,
-        description: lesson.summary ?? course.description,
+        description: lesson.seoDescription ?? lesson.summary ?? course.description,
+        inLanguage: "en",
         url: `${SITE_URL}${lessonPath(courseId, lessonSlug)}`,
         image: `${SITE_URL}${mediaPath(course.id, lesson.socialImage ?? course.cover)}`,
         learningResourceType: "Lesson",
