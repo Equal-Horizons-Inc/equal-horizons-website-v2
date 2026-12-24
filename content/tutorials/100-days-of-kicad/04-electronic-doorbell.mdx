@@ -51,17 +51,24 @@ $$
 f = \frac{1.44}{(R_1 + 2R_2)C_1}
 $$
 
-Substitute the values from our design:
+Substitute the component values, written in scientific notation:
 
-- R1 = 1,000 Ω
-- R2 = 18,000 Ω
-- C1 = 10 nF = 0.00000001 F
+- $R_1 = 1{,}000\,\Omega = 1.0\times10^3\,\Omega$
+- $R_2 = 18{,}000\,\Omega = 1.8\times10^4\,\Omega$
+- $C_1 = 10\,\text{nF} = 1.0\times10^{-8}\,\text{F}$
 
-Then work it out:
+Then substitute into the frequency formula:
 
-f = 1.44 ÷ ((1,000 + 2 × 18,000) × 0.00000001) = 1.44 ÷ 0.00037 ≈ 3,890 Hz
+$$
+\begin{aligned}
+f &= \frac{1.44}{(R_1 + 2R_2)C_1} \\
+  &= \frac{1.44}{\left(1.0\times10^3 + 2\left(1.8\times10^4\right)\right)\left(1.0\times10^{-8}\right)} \\
+  &= \frac{1.44}{3.7\times10^{-4}\,\text{s}} \\
+  &\approx 3.89\times10^3\,\text{Hz}
+\end{aligned}
+$$
 
-That's about **3.9 kHz**, a high-pitched tone rather than a traditional two-note doorbell chime.
+That's about $3.9\,\text{kHz}$, a high-pitched tone rather than a traditional two-note doorbell chime.
 
 ![555 timer astable oscillator waveform showing the timing capacitor charging and discharging between one-third and two-thirds of the supply voltage and the corresponding square-wave output](./images/04-electronic-doorbell/555-oscillator-waveform.png)
 
