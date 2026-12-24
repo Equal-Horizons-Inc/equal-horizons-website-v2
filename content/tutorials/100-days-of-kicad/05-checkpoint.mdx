@@ -1,0 +1,60 @@
+---
+title: KiCad Checkpoint Quiz and Continuity Tester
+summary: Review four KiCad projects with 30 interactive multiple-choice questions, then take on an optional CR2032-powered continuity tester PCB.
+seoTitle: "KiCad Checkpoint Quiz: 30 Questions | Equal Horizons"
+seoDescription: Test your KiCad basics with 30 interactive questions on schematics, footprints, routing, ERC, and DRC. Then try an optional continuity tester PCB.
+socialImage: images/05-checkpoint/routed-pcb.png
+socialImageAlt: Routed PCB layout for a CR2032-powered KiCad continuity tester with an LED, resistor, and probe connector
+---
+
+<p className="lesson-author">By Sahil Singla</p>
+
+## Welcome to your first checkpoint
+
+You've made it through four projects. Before we add more tools and components, take a moment to see what you've picked up. This checkpoint covers the KiCad basics and ideas from Days 1–4.
+
+Choose one answer for each question. No timer, no pressure. If you miss one, the quiz will show you the correct answer so you can revisit that topic.
+
+## The quiz
+
+<CheckpointQuiz />
+
+## Optional bonus project: build a continuity tester
+
+Want a tougher challenge? Design a continuity tester PCB. Touch its two probes to two points in an unpowered circuit: the LED should light when there is an electrical path between them, and stay off when there isn't. This is optional; the quiz is the checkpoint.
+
+### Parts list
+
+| Component | Quantity |
+|---|---:|
+| CR2032 3 V coin cell | 1 |
+| LED | 1 |
+| 330 Ω resistor | 1 |
+| Test probes | 2 |
+| Battery connector | 1 |
+
+### How it works
+
+1. The coin cell's positive terminal connects through the 330 Ω resistor and LED to one probe.
+2. The other probe connects to the battery's negative terminal.
+3. Touch both probes to two points in an **unpowered** circuit.
+4. If an electrical path joins those points, current flows and the LED lights.
+5. If there is no path, the LED stays off.
+
+### Your task
+
+Draw the schematic, assign footprints that fit the real battery connector, LED, resistor, and probe connections, then arrange and route the PCB. Run ERC and DRC. Before comparing your board with the reference, check that the LED is oriented correctly and that your layout gives the probes and battery a practical connection.
+
+<details>
+<summary>Show answer: schematic, footprints, and routed PCB</summary>
+
+![Continuity tester schematic in KiCad](./images/05-checkpoint/schematic.png)
+
+![Footprint assignments for the continuity tester](./images/05-checkpoint/footprints.png)
+
+![Routed continuity tester PCB in KiCad](./images/05-checkpoint/routed-pcb.png)
+
+</details>
+
+
+

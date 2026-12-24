@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
 import type { ComponentProps, ReactNode } from "react";
+import CheckpointQuiz from "@/components/tutorials/CheckpointQuiz";
 import { mediaPath, type Lesson } from "@/lib/tutorials";
 
 function LessonTable(props: ComponentProps<"table">) {
@@ -36,5 +37,5 @@ export default async function LessonContent({ lesson, courseId }: { lesson: Less
     return <img {...props} src={resolved} alt={alt ?? ""} loading="lazy" />;
   }
 
-  return <div className="lesson-prose"><Content components={{ Callout, img: LessonImage, table: LessonTable }} /></div>;
+  return <div className="lesson-prose"><Content components={{ Callout, CheckpointQuiz, img: LessonImage, table: LessonTable }} /></div>;
 }
