@@ -13,7 +13,6 @@ export default function PrivacyPage() {
     <main className="privacy-page">
       <section className="privacy-hero">
         <div className="shell">
-          <p className="section-label">Equal Horizons</p>
           <h1>Privacy policy</h1>
           <p>What information may be handled when you visit our site, contact us, or make a donation.</p>
           <p className="privacy-updated">Last updated: December 24, 2026</p>
