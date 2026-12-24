@@ -22,24 +22,24 @@ By the end of this project, you'll understand **audio-frequency oscillation**, h
 - **555 timer (U1):** Our old friend from Day 1. It generates the repeating electrical signal that drives the buzzer.
 - **Passive piezo buzzer (BZ1):** The part that makes the sound. Unlike an active buzzer, a passive piezo transducer needs us to supply the oscillating signal.
 - **Push button (SW1):** Turns the oscillator on for as long as you hold it.
-- **1 kΩ and 18 kΩ resistors (R1 and R2):** Work with the timing capacitor to determine the frequency of the tone.
+- **1 kΩ and 18 kΩ resistors (R1 and R2):** Work with the timing capacitor to set the frequency of the tone.
 - **10 kΩ resistor (R3):** Pulls the reset pin low when the button isn't pressed.
 - **220 Ω resistor (R4):** Sits in series with the piezo buzzer and limits transient current when the output switches.
 - **10 nF capacitors (C1 and C2):** C1 sets the oscillator's timing, while C2 bypasses the control-voltage pin.
 - **100 nF capacitor (C3):** Helps keep the power supply stable as the timer switches.
 - **5 V connector (J1):** Connects our board to a regulated 5 V DC power supply.
 
-> **Heads up:** We're using a regulated 5 V supply for this design, not the 9 V battery from the earlier lessons. Make sure the buzzer you choose is a passive piezo transducer suitable for the circuit and matches the footprint.
+> **Heads up:** We're using a regulated 5 V supply for this design, not the 9 V battery from the earlier lessons. Make sure the buzzer you choose is a passive piezo transducer suitable for the circuit, and that it matches the footprint.
 
 ## 3. How does the circuit work?
 
 ### From a blinking LED to a buzzing piezo
 
-In Day 1, the 555 repeatedly charged and discharged a capacitor slowly enough for us to see the LED blink. The same circuit is called an **astable oscillator** because it keeps switching between two states without settling in either one.
+On Day 1, the 555 repeatedly charged and discharged a capacitor slowly enough for us to see the LED blink. This kind of circuit is called an **astable oscillator** because it keeps switching between two states without settling in either one.
 
-If we make the capacitor charge and discharge much faster, those electrical pulses can produce an audible tone.
+If we make the capacitor charge and discharge much faster, the electrical pulses become an audible tone.
 
-A piezoelectric material changes shape slightly when a voltage is applied across it. Repeated changes in voltage make the piezo vibrate, moving the air around it and producing sound. The frequency of that vibration is related to the pitch you hear.
+A piezoelectric material changes shape slightly when a voltage is applied across it. Repeated changes in voltage make the piezo vibrate, which moves the air around it and produces sound. The frequency of that vibration is the pitch you hear.
 
 ![How a passive piezo transducer turns a repeating electrical signal into diaphragm movement and air pressure waves](./images/04-electronic-doorbell/piezo-sound.png)
 
@@ -55,19 +55,23 @@ Substitute the values from our design:
 
 - R1 = 1,000 Ω
 - R2 = 18,000 Ω
-- C1 = 0.00000001 F (10 nF)
+- C1 = 10 nF = 0.00000001 F
 
-That gives us a frequency of about **3,890 Hz**, or **3.9 kHz**. That's a high-pitched tone, not a traditional two-note doorbell chime.
+Then work it out:
+
+f = 1.44 ÷ ((1,000 + 2 × 18,000) × 0.00000001) = 1.44 ÷ 0.00037 ≈ 3,890 Hz
+
+That's about **3.9 kHz**, a high-pitched tone rather than a traditional two-note doorbell chime.
 
 ![555 timer astable oscillator waveform showing the timing capacitor charging and discharging between one-third and two-thirds of the supply voltage and the corresponding square-wave output](./images/04-electronic-doorbell/555-oscillator-waveform.png)
 
-The exact frequency depends on the tolerances of the components. Increasing the timing capacitor or resistor values lowers the pitch; decreasing them raises it.
+The exact frequency depends on the tolerances of the components. Increasing the timing capacitor or resistor values lowers the pitch, and decreasing them raises it.
 
 ### Making the button do something
 
 Remember how the [Day 3 toggle switch](/tutorials/course/100-days-of-kicad/push-button-toggle-switch) remembered the last button press? This circuit doesn't need memory. We just want it to make noise while the button is held.
 
-The 555's reset pin is **active-low**. That means pulling it to ground disables the oscillator.
+The 555's reset pin is **active-low**, which means pulling it to ground disables the oscillator.
 
 1. **Idle:** R3 holds the RESET pin at ground, keeping the 555 output LOW.
 2. **Press the button:** SW1 connects RESET to +5 V, enabling the oscillator.
@@ -88,7 +92,7 @@ Here's what each pin of the NE555 does in our doorbell:
 | 3 | OUT | Drives the piezo through a 220 Ω resistor |
 | 4 | RESET | Connects to the button and pull-down resistor |
 | 5 | CTRL | Connects to a 10 nF capacitor to ground |
-| 6 | THRES | Tied to pin 2 |
+| 6 | THRESH | Tied to pin 2 |
 | 7 | DISCH | Connects between R1 and R2 |
 | 8 | VCC | Connects to +5 V |
 
@@ -117,6 +121,7 @@ Most of the shortcuts are familiar by now:
 | Key | Where | What it does |
 |---|---|---|
 | <kbd>A</kbd> | Schematic | Add a symbol |
+| <kbd>P</kbd> | Schematic | Add a power symbol |
 | <kbd>W</kbd> | Schematic | Draw a wire |
 | <kbd>L</kbd> | Schematic | Add a net label |
 | <kbd>E</kbd> | Schematic | Edit a symbol's properties |
@@ -146,13 +151,13 @@ Press <kbd>E</kbd> over each resistor and capacitor, then set the values:
 - C1 and C2: `10n`
 - C3: `100n`
 
-Use the wiring list in section 4 to connect the circuit. Short wires and net labels are particularly useful around the timer: label both pins 2 and 6 `TIMING`, then give the appropriate resistor and capacitor connections the same label.
+Use the wiring list in section 4 to connect the circuit. Short wires and net labels are particularly useful around the timer: label both pins 2 and 6 `TIMING`, then give the resistor and capacitor connections that belong on that net the same label.
 
-Add `+5V` and `GND` labels to the relevant connections, and place a `PWR_FLAG` symbol on each supply net to tell KiCad that power is provided through the connector. All eight timer pins are used, so there are no unused pins to flag.
+Press <kbd>P</kbd> to add `+5V` and `GND` power symbols where they're needed. Then place a `PWR_FLAG` symbol on each supply net to tell KiCad that power arrives through the connector. All eight timer pins are used, so there are no unused pins to flag.
 
 ![Completed NE555 doorbell schematic with the push button, timing network, supply capacitors, and piezo output in KiCad](./images/04-electronic-doorbell/kicad-schematic.webp)
 
-Run the Electrical Rules Checker (ERC). Fix any errors or warnings before moving on. The reference schematic passed ERC with zero errors and zero warnings.
+Run the Electrical Rules Checker (ERC) and fix any errors or warnings before moving on. The reference schematic passed ERC with zero errors and zero warnings.
 
 ## 7. Assigning footprints
 
@@ -161,13 +166,13 @@ Open the Assign Footprints tool and assign the following footprints:
 | Part | Footprint |
 |---|---|
 | U1 (NE555P) | `Package_DIP:DIP-8_W7.62mm` |
-| R1–R4 | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal` |
-| C1–C3 | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` |
+| R1 to R4 | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal` |
+| C1 to C3 | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` |
 | SW1 | `Button_Switch_THT:SW_PUSH_6mm` |
 | BZ1 | `Buzzer_Beeper:Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm` |
 | J1 | `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical` |
 
-Take a moment to check your actual components before committing to the footprints. The piezo footprint has a 5 mm pin pitch, and our capacitor footprints have a 2.5 mm pin pitch. The button has four physical legs wired in two pairs, representing the two pins in our schematic.
+Take a moment to check your actual components before committing to the footprints. The piezo footprint has a 5 mm pin pitch, and our capacitor footprints have a 2.5 mm pin pitch. The button has four physical legs wired in two pairs, which represent the two pins in our schematic.
 
 ## 8. Designing the PCB layout
 
@@ -178,8 +183,8 @@ Here's the layout plan for this board:
 - Put the **NE555 near the center**.
 - Put **R1, R2, and C1 close to the timer** to keep the timing connections reasonably short.
 - Keep **C3 near the timer's supply connection** so it can do its job as a decoupling capacitor.
-- Leave enough room for the large round **piezo buzzer**, and keep the hole on the buzzer unobstructed.
-- Place the **push button near the edge** where you can actually reach it.
+- Leave enough room for the large, round **piezo buzzer**, and keep the hole on the buzzer unobstructed.
+- Place the **push button near the edge**, where you can actually reach it.
 - Put the power connector near a corner so the supply wires don't cross the entire board.
 
 There's no perfect arrangement on the first try. Moving a component by a few millimeters can make routing much easier.
@@ -206,15 +211,15 @@ Switch to **F.Silkscreen** and add labels that will be useful when it's time to 
 
 - `+5V` and `GND` beside the power connector.
 - `PRESS` beside the push button.
-- `DOORBELL` or a name of your choice.
+- `DOORBELL`, or a name of your choice.
 
-Keep silkscreen off exposed pads and make sure the component references are readable. If a reference is crowded by a nearby component, move the text to a clear area.
+Keep silkscreen off exposed pads, and make sure the component references are readable. If a reference is crowded by a nearby component, move the text to a clear area.
 
 ## 11. Final checks and fabrication
 
 Run the Design Rules Checker (DRC) in the PCB Editor. Check that there are no unconnected pads, short circuits, clearance violations, or silkscreen problems. Fix any reported issues and run it again.
 
-Open the 3D Viewer using <kbd>Alt</kbd> + <kbd>3</kbd> (or choose **View → 3D Viewer** from the menu) and check your component orientations and spacing.
+Open the 3D Viewer by pressing <kbd>Alt</kbd> + <kbd>3</kbd> (or choose **View → 3D Viewer** from the menu), and check your component orientations and spacing.
 
 ![3D render of the finished Equal Horizons electronic doorbell PCB with the 555 timer, piezo buzzer, and accessible push button](./images/04-electronic-doorbell/3d-render.webp)
 
@@ -222,7 +227,7 @@ If you're making the physical board, plot the Gerber files, generate the drill f
 
 > **Heads up:** The reference design has not been physically assembled or tested, and its final PCB DRC has not been verified. Complete these checks before ordering it.
 
-Once your board is assembled, check the polarity of the supply and apply a regulated 5 V DC source. Press the button briefly. You should hear a tone while it's held and silence after it is released. If it doesn't work, disconnect the power and check the timer orientation, button wiring, and component values before trying again.
+Once your board is assembled, check the polarity of the supply and apply a regulated 5 V DC source. Press the button briefly. You should hear a tone while it's held and silence after it's released. If it doesn't work, disconnect the power and check the timer orientation, button wiring, and component values before trying again.
 
 ## Bonus challenges
 
@@ -235,7 +240,7 @@ Once your board is assembled, check the polarity of the supply and apply a regul
 By finishing this project, you've learned how to:
 
 - Use a 555 timer in astable mode to generate an audio-frequency signal.
-- Calculate an oscillator's approximate frequency using resistors and capacitors.
+- Calculate an oscillator's approximate frequency from its resistors and capacitor.
 - Understand the difference between active and passive buzzers.
 - Enable and disable a circuit using the 555's reset pin.
 - Assign and check through-hole footprints in KiCad.
