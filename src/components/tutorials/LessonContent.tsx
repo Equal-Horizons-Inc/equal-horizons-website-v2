@@ -1,7 +1,10 @@
 import { evaluate } from "@mdx-js/mdx";
 import * as runtime from "react/jsx-runtime";
 import rehypeHighlight from "rehype-highlight";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import "katex/dist/katex.min.css";
 import type { ComponentProps, ReactNode } from "react";
 import { mediaPath, type Lesson } from "@/lib/tutorials";
 
@@ -20,8 +23,8 @@ function Callout({ children, title = "Note" }: { children: ReactNode; title?: st
 export default async function LessonContent({ lesson, courseId }: { lesson: Lesson; courseId: string }) {
   const { default: Content } = await evaluate(lesson.source, {
     ...runtime,
-    remarkPlugins: [remarkGfm],
-    rehypePlugins: [rehypeHighlight],
+    remarkPlugins: [remarkGfm, remarkMath],
+    rehypePlugins: [rehypeKatex, rehypeHighlight],
   });
 
   function LessonImage({ src, alt, ...props }: ComponentProps<"img">) {

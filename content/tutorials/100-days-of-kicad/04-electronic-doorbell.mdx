@@ -7,6 +7,8 @@ socialImage: images/04-electronic-doorbell/3d-render.webp
 socialImageAlt: 3D render of the electronic doorbell PCB with an NE555 timer, passive piezo buzzer, and push button
 ---
 
+<p className="lesson-author">By Mithilessh Saai Bhasker</p>
+
 ## 1. What are we building?
 
 Welcome to Day 4! So far, pretty much everything we've built has involved lighting up an LED. Today we're giving the LEDs a day off and making something you can actually hear.
@@ -45,7 +47,9 @@ A piezoelectric material changes shape slightly when a voltage is applied across
 
 In this standard 555 astable circuit, the frequency is approximately:
 
-**f = 1.44 / ((R1 + 2 × R2) × C1)**
+$$
+f = \frac{1.44}{(R_1 + 2R_2)C_1}
+$$
 
 Substitute the values from our design:
 
