@@ -1,0 +1,222 @@
+---
+title: USB-C Christmas Tree PCB in KiCad
+summary: Celebrate Christmas with a USB-C powered LED tree. Learn USB-C power connections, parallel LED circuits, current-limiting resistors, custom PCB shapes, and decorative silkscreen.
+seoTitle: USB-C Christmas Tree PCB in KiCad | Equal Horizons
+seoDescription: Design a festive USB-C Christmas tree PCB in KiCad with seven LEDs, custom Edge.Cuts, two-layer routing, and decorative silkscreen.
+socialImage: images/06-christmas-tree/3d-render.png
+socialImageAlt: Green Christmas tree-shaped PCB with a yellow LED star, red and green LED ornaments, snowflake designs, and a USB-C port
+---
+
+<p className="lesson-author">By Mithilessh Saai Bhasker</p>
+
+## 1. What are we building?
+
+Merry Christmas and welcome to Day 6! After the [Day 5 checkpoint](/tutorials/course/100-days-of-kicad/checkpoint), it's time to put everything you've learned to use in a slightly more festive project.
+
+Today we're building a Christmas tree PCB that lights up when you plug in a USB-C cable. The tree has three red LEDs, three green LEDs, and a yellow or amber LED at the top for the star. Instead of another rectangular circuit board, we're going to draw the outline of the tree itself and decorate it with silkscreen.
+
+There is no timer or microcontroller this time. The LEDs glow continuously while the board is powered. That means we can focus on something new: powering our PCB from USB-C and designing a custom-shaped board.
+
+![3D render of the Equal Horizons Christmas tree PCB with seven colored LEDs and a USB-C connector at the trunk](./images/06-christmas-tree/3d-render.png)
+
+By the end of this project, you will be able to use a USB-C power-only connector, calculate LED current, design parallel branches, and draw a creative board outline on the Edge.Cuts layer.
+
+## 2. Meet the cast
+
+| Component | Reference | Quantity | Value or type |
+|---|---|---:|---|
+| USB-C receptacle | J1 | 1 | 6-pin power-only, GCT USB4125-xx-x series |
+| Configuration-channel resistors | R1, R2 | 2 | 5.1 kΩ, 1%, 0805 |
+| LED current-limiting resistors | R3–R9 | 7 | 470 Ω, 0805 |
+| Yellow or amber LED | D1 | 1 | 3 mm through-hole |
+| Red LEDs | D2, D5, D6 | 3 | 3 mm through-hole |
+| Green LEDs | D3, D4, D7 | 3 | 3 mm through-hole |
+
+Choose high-efficiency LEDs rated for the calculated current and check their forward voltages. The board is designed for a normal 5 V USB-C supply, not a USB Power Delivery voltage above 5 V. We are not using the USB data lines.
+
+## 3. How does USB-C power work?
+
+USB-C looks the same whichever way you plug it in. That's convenient, but the connector needs a way to know what's attached on the other end of the cable.
+
+A USB-C connector has two Configuration Channel pins, called **CC1** and **CC2**. Our board consumes power, making it a **sink**. To identify it as a sink to a compatible USB-C source, we connect a 5.1 kΩ resistor (often called an Rd pull-down) from each CC pin to ground.
+
+| Pin or signal | Connection on our PCB |
+|---|---|
+| VBUS (A9 and B9) | 5 V input rail |
+| GND (A12 and B12) | Common ground |
+| CC1 (A5) | R1, 5.1 kΩ to ground |
+| CC2 (B5) | R2, 5.1 kΩ to ground |
+| SH | Connector shield, connected to ground in this reference design |
+
+The two resistors must be separate. Do not short CC1 and CC2 together or use one shared resistor. A USB-C source detects the attached sink through the appropriate CC connection and can provide 5 V on VBUS. The 5.1 kΩ resistors do not regulate the voltage and do not request a higher USB Power Delivery voltage.
+
+The symbol groups the matching VBUS pins and ground pins, while the footprint includes the individual physical pads. Make sure you use the correct matching footprint so all of them connect to the correct net.
+
+## 4. Let's do some math
+
+An LED should never be connected directly across a 5 V supply without an appropriate way to limit its current. Remember the current-limiting resistors from Day 1? We're using the same idea here.
+
+Ohm's law gives us the relationship between the resistor value, the voltage across it, and current:
+
+$$
+I = \frac{V_{BUS}-V_F}{R}
+$$
+
+Suppose a red LED has a forward voltage of approximately 2 V. With a 470 Ω resistor and a 5 V supply, the estimated current is:
+
+$$
+I = \frac{5-2}{470} \approx 0.00638\,\text{A} = 6.38\,\text{mA}
+$$
+
+A green LED with a forward voltage of 3 V would draw approximately:
+
+$$
+I = \frac{5-3}{470} \approx 4.26\,\text{mA}
+$$
+
+These are examples, not fixed forward voltages for every LED. Check the datasheet of the LEDs you actually buy. At these currents, a typical 0805 resistor with a suitable power rating is more than adequate: for the red LED example, its power is approximately $I^2R = 0.019\,\text{W}$.
+
+### Why not use one resistor for the whole tree?
+
+All seven branches are connected in parallel across VBUS and GND. Each LED has **its own series resistor**, so differences in LED forward voltage don't cause one LED to take most of the current from its neighbors. If one LED branch opens, the other branches can still light.
+
+The supply current is the sum of the seven branch currents. For a simple estimate, if each LED draws about 6 mA, the tree draws approximately 42 mA, plus the small CC detection current. That is a low-power load; actual current and brightness depend on the selected LEDs.
+
+## 5. Starting in KiCad
+
+Create a new project named something like `Christmas_Tree` and open the Schematic Editor.
+
+Press <kbd>A</kbd> to add the following symbols:
+
+| Part | Search for | Quantity |
+|---|---|---:|
+| USB-C receptacle | `USB_C_Receptacle_PowerOnly_6P` | 1 |
+| Resistor | `Device:R` | 9 |
+| LED | `Device:LED` | 7 |
+| Ground | `GND` | 2 or more as needed |
+| Power flag | `PWR_FLAG` | 2 |
+
+Use <kbd>E</kbd> to edit each component's value. Set R1 and R2 to `5.1k`, and R3 through R9 to `470`. Give the LED values descriptive names such as Amber, Red, and Green.
+
+## 6. Building the schematic
+
+Start with the input on the left, then arrange the seven LED branches side by side to the right.
+
+1. Connect the receptacle's VBUS pin group to a net named `VBUS`. Add a `PWR_FLAG` to it.
+2. Wire CC1 to one end of R1. Connect the other end of R1 to ground.
+3. Wire CC2 to one end of R2. Connect the other end of R2 to ground.
+4. Connect the receptacle's GND and shield to ground. Add a `PWR_FLAG` on GND.
+5. Connect one end of each of R3 through R9 to the VBUS rail.
+6. Connect the other end of R3 to D1's anode, R4 to D2's anode, and so on until R9 connects to D7.
+7. Connect all seven LED cathodes to the GND rail.
+
+On an LED symbol, the cathode is the side with the straight bar. The two small arrows show the light emitted by the LED. On many 3 mm through-hole LEDs, the shorter lead and flat side identify the cathode, but confirm the actual part's datasheet.
+
+Use <kbd>W</kbd> for wires and <kbd>L</kbd> for labels. A VBUS label on the USB-C input is electrically connected to the matching VBUS label on the LED branches, even without a long wire between the two sections.
+
+![KiCad schematic showing the USB-C input, two configuration-channel resistors, and seven parallel LED branches](./images/06-christmas-tree/schematic.png)
+
+Run the Electrical Rules Checker (ERC). The reference schematic passed with zero errors and zero warnings. Remember that ERC checks connections and pin types; it does not prove that your parts or board will work electrically.
+
+## 7. Assigning footprints
+
+Open the Assign Footprints tool. Unlike some earlier projects, this PCB mixes surface-mount resistors with through-hole LEDs.
+
+| Part | KiCad footprint |
+|---|---|
+| J1 | `Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal` |
+| R1–R9 | `Resistor_SMD:R_0805_2012Metric` |
+| D1–D7 | `LED_THT:LED_D3.0mm` |
+
+The USB-C connector's solder pads and mechanical mounting tabs need to match the exact manufacturer's part. Its footprint is not interchangeable with every USB-C receptacle. Check the datasheet and board-edge requirements.
+
+The 3 mm LED footprints use 2.54 mm lead spacing. Pad 1 is the cathode and pad 2 is the anode. The 0805 resistors are nonpolarized. Use the 3D Viewer to select appropriate LED model colors if your KiCad installation provides them.
+
+## 8. Drawing the Christmas tree
+
+Open the PCB Editor and press <kbd>F8</kbd> to bring in the footprints.
+
+Most of our earlier boards were rectangles. This time, the shape is part of the project. Switch the active layer to **Edge.Cuts** and use the graphic line tool to make a closed outline.
+
+Start with the tree's top point and work your way around the perimeter:
+
+1. Make a triangular upper tier.
+2. Step inward and draw a wider second tier.
+3. Step inward again and draw the widest lower tier.
+4. Add a short rectangular trunk at the bottom for the USB-C connector.
+5. Close the outline at the top point.
+
+Our reference board is about 42 mm wide and 57 mm tall. You can make yours larger or smaller, as long as the footprints fit and the board-edge clearances are adequate.
+
+> **Tip:** The Edge.Cuts outline must be one continuous, closed shape. Avoid overlapping segments, duplicate lines, and small gaps. The PCB manufacturer uses this layer to cut the board, not F.Silkscreen.
+
+## 9. Placing the ornaments
+
+The layout is designed to look like a Christmas tree even before the LEDs turn on.
+
+- Place D1, the yellow or amber star, near the top.
+- Put D2 and D3 on the upper branches.
+- Put D4 and D5 on the lower tier, then D6 and D7 farther down toward the trunk.
+- Place one 470 Ω resistor close to each LED. Keep the polarity markings visible.
+- Keep the USB-C receptacle centered on the trunk with its opening facing outward.
+- Position R1 and R2 close to the connector.
+
+Leave enough room between the LED bodies and the diagonal edges of the tree. An LED can look as though its pads fit on the PCB while its plastic package actually overhangs the edge. Check the footprint courtyard and look at the board in 3D before routing.
+
+## 10. Routing the PCB
+
+Use <kbd>X</kbd> to start a trace at a pad. Route the short connections between each LED and its resistor on the front copper layer.
+
+Our reference design fans the USB-C VBUS pads into vias, then uses the back copper layer for a thicker 5 V rail that runs up the middle of the tree. It branches toward each ornament, much like the branches of the actual board outline.
+
+- **F.Cu (red):** Local resistor-to-LED connections, USB-C pads, and short CC traces.
+- **B.Cu (blue):** The VBUS distribution bus and branches.
+- **Vias:** Connect the two copper layers where necessary.
+- **GND copper zones:** Connect the LED cathodes and USB-C ground connections after filling.
+
+![Two-layer Christmas tree PCB layout showing the USB-C connector, aligned LED and resistor pairs, and branched back-layer power traces before filling ground zones](./images/06-christmas-tree/pcb-routed.png)
+
+Add ground zones on the front and back using the Add Filled Zone tool. Choose the GND net and cover the board outline. Press <kbd>B</kbd> to refill the copper. Do this again whenever you change traces, footprints, or the outline.
+
+Do not confuse a zone outline or thin ratsnest line with an actual copper connection. Until the zones are filled, GND may still appear unconnected. Check the unrouted count and use DRC to verify that every intended GND pad is connected and no isolated copper was left behind.
+
+## 11. Decorating with silkscreen
+
+Switch to **F.Silkscreen**. This is the printable layer on the front of the PCB, not an electrical layer.
+
+Add your own decorations, such as:
+
+- A stylized star around the top LED.
+- Snowflakes on the open branches.
+- “MERRY CHRISTMAS” across the middle.
+- “DAY 06” and “EQUAL HORIZONS”.
+- A USB-C 5 V label and legible component references.
+
+Keep text and graphics away from exposed solder pads and check that they won't be hidden by component bodies. The back silkscreen is another place to add a message or your name without crowding the front.
+
+## 12. Final checks and fabrication
+
+When the board is routed and all zones are filled, run the Design Rules Checker (DRC) and resolve clearance, board outline, unconnected-net, and silkscreen issues. Open **View → 3D Viewer** and inspect the connector, LEDs, resistors, and board edge from several angles.
+
+If you plan to fabricate this project, generate Gerber and drill files and inspect them in a Gerber viewer. Confirm the component specifications and your manufacturer's design rules before ordering.
+
+> **Heads up:** This is an educational reference design. Its schematic passed ERC, but a final PCB DRC and a physical assembly test have not been verified. Complete both before fabrication or normal use.
+
+When testing a fabricated board, inspect for solder bridges and check for a short between VBUS and GND with the board unpowered. Confirm the LEDs face the correct way, then use a current-limited regulated 5 V supply or an appropriate USB-C power source. Disconnect power if anything gets unusually hot or fails to light.
+
+## Bonus challenges
+
+- **Change the shape.** Make a snowman, a star, or another holiday ornament using a custom Edge.Cuts outline.
+- **Customize the colors.** Pick different LEDs and recalculate their individual current-limiting resistors.
+- **Make it blink.** Use the 555 circuit from [Day 1](/tutorials/course/100-days-of-kicad/555-led-blinker) as the basis for a separately designed blinking section, taking care to check the output's current rating or use an appropriate transistor driver.
+
+## What you've learned
+
+- How the two USB-C configuration-channel pull-down resistors identify a power sink.
+- How to calculate LED current with Ohm's law and use separate resistors in parallel branches.
+- How to use both through-hole and surface-mount component footprints.
+- How to create a nonrectangular PCB and route both copper layers.
+- How to add useful markings and decorative silkscreen.
+- How to fill copper zones, check board geometry, and inspect a PCB in 3D.
+
+Merry Christmas from Equal Horizons!
