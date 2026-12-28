@@ -1,0 +1,232 @@
+---
+title: DC Motor Speed Controller PCB in KiCad
+summary: Design a 555-based PWM motor controller with an adjustable potentiometer, a power MOSFET, and a flyback diode. Learn duty cycle, inductive loads, and routing motor-current traces.
+seoTitle: DC Motor Speed Controller PCB in KiCad | Equal Horizons
+seoDescription: Build a 555 PWM DC motor speed controller in KiCad. Learn pulse-width modulation, MOSFET switching, flyback protection, and two-layer PCB layout.
+socialImage: images/07-motor-speed-controller/3d-render.jpg
+socialImageAlt: Three-dimensional view of the Equal Horizons Day 7 motor controller PCB with a 555 timer, MOSFET, terminal blocks and diodes
+---
+
+<p className="lesson-author">By Mithilessh Saai Bhasker</p>
+
+## 1. What are we building?
+
+Welcome to Day 7! We've already used the 555 timer to blink an LED and make a doorbell. Today we're going to put that same IC to work controlling the speed of a small brushed DC motor.
+
+Instead of changing the supply voltage, we'll use **pulse-width modulation (PWM)**. Turn a potentiometer to vary the fraction of time the motor receives power. A MOSFET switches the current on and off, and a flyback diode protects the circuit from the motor's inductance.
+
+![3D render of the Day 7 PWM motor controller PCB](./images/07-motor-speed-controller/3d-render.jpg)
+
+The board is designed around a current-limited 9–12 V DC supply and a matching small brushed DC motor with a stall current of no more than 1 A. This is a design target, not a verified current rating. Do not connect a mains-powered motor, a brushless motor, or a motor that exceeds the supply or board's current capability.
+
+[Download the complete Day 7 KiCad project (ZIP)](/downloads/100-days-of-kicad/day-07-motor-pwm.zip)
+
+## 2. Meet the cast
+
+| Component | Reference | Quantity | Value or type |
+|---|---|---:|---|
+| Timer IC | U1 | 1 | NE555P, DIP-8 |
+| N-channel logic-level MOSFET | Q1 | 1 | IRLZ44N, TO-220 |
+| Timing resistors | R1, R2 | 2 | 2.2 kΩ |
+| Gate resistor | R3 | 1 | 100 Ω |
+| Gate pull-down resistor | R4 | 1 | 100 kΩ |
+| Potentiometer | RV1 | 1 | 100 kΩ linear, Bourns PTV09A-1-compatible |
+| Signal diodes | D1, D2 | 2 | 1N4148 |
+| Flyback diode | D3 | 1 | 1N5822 Schottky |
+| Bulk capacitor | C1 | 1 | 100 µF, 25 V electrolytic |
+| Decoupling capacitor | C2 | 1 | 100 nF ceramic |
+| Timing and control capacitors | C3, C4 | 2 | 10 nF ceramic |
+| Screw terminal blocks | J1, J2 | 2 | 2-pin, 5.08 mm pitch |
+
+You'll also need a suitable brushed DC motor, a regulated current-limited power supply, and connecting wires for testing. These are external to the PCB.
+
+## 3. What is PWM?
+
+A PWM signal rapidly switches between two levels. We call the amount of time that the signal is high during each period the **duty cycle**.
+
+$$
+D = \frac{t_{ON}}{T} \times 100\%
+$$
+
+Here, $t_{ON}$ is the on-time and $T$ is the total period. At 1 kHz, one period is 1 ms. A 25% duty cycle means the switch is on for 0.25 ms and off for 0.75 ms.
+
+| Duty cycle | On-time at 1 kHz | Ideal average switched voltage at 12 V |
+|---|---:|---:|
+| 25% | 0.25 ms | 3 V |
+| 50% | 0.50 ms | 6 V |
+| 75% | 0.75 ms | 9 V |
+
+The motor is not actually receiving a smooth 3 V, 6 V, or 9 V. It receives pulses of the supply voltage, and the motor's electrical and mechanical properties determine how it responds. Speed is not exactly proportional to duty cycle; friction, load, back EMF and the motor's starting behavior all matter.
+
+## 4. How does our 555 circuit work?
+
+Inside the 555, two comparators monitor the timing capacitor. The trigger threshold is approximately one-third of the supply voltage, and the threshold input switches at about two-thirds.
+
+We connect pins 2 (TRIG) and 6 (THRES) to the same timing node, along with C3 and the potentiometer's wiper. The discharge pin (pin 7) controls the charging and discharging paths.
+
+- **Charging:** R1 supplies current from VIN through D1 into one end of RV1 and through the wiper to C3. The output is high.
+- **Discharging:** The capacitor discharges through the other side of RV1, R2, D2 and pin 7. The output is low.
+- **Adjusting:** Turning RV1 changes the resistance along the two paths in opposite directions. Increasing the charge time generally increases duty cycle, while reducing it decreases duty cycle.
+
+The 2.2 kΩ resistors prevent the resistance from falling to zero at either extreme of the potentiometer. The diodes steer current in opposite directions, letting the charge and discharge times change independently.
+
+### Let's estimate the frequency
+
+For an ideal 555 oscillator with separate charge and discharge resistances:
+
+$$
+t_{ON} \approx 0.693 R_{charge}C_3
+$$
+
+$$
+t_{OFF} \approx 0.693 R_{discharge}C_3
+$$
+
+Using 100 kΩ for the potentiometer and adding both 2.2 kΩ resistors, the total timing resistance is about 104.4 kΩ. With C3 = 10 nF:
+
+$$
+f \approx \frac{1}{0.693(104400)(10\times10^{-9})} \approx 1380\,\text{Hz}
+$$
+
+This is an ideal estimate. The diode drops, discharge transistor voltage, component tolerances and supply voltage change the actual timing. Use an oscilloscope to measure the frequency and duty cycle rather than assuming the calculated range is exact.
+
+## 5. Why do we need a MOSFET and flyback diode?
+
+A motor can draw much more current than the 555 output should supply. Q1 acts as a **low-side switch**, so the motor's current flows through the MOSFET rather than through the 555.
+
+When the gate is driven high enough relative to the source, the MOSFET turns on. R3 limits the momentary gate charging current, and R4 pulls the gate to ground when the signal is absent. Check the MOSFET datasheet for its on-resistance at the actual gate voltage, gate limits and thermal requirements. Threshold voltage is not the voltage at which a MOSFET is guaranteed to be fully on.
+
+Motors have inductance. When their current is suddenly switched off, the inductance tries to keep current flowing. D3 gives that current a path to circulate, limiting the voltage spike at the MOSFET drain. The diode's cathode (banded end) connects to VIN and its anode to the switched motor return. Reversing it would create the wrong current path.
+
+C1 provides local bulk capacitance, C2 bypasses fast supply disturbances, and C4 bypasses pin 5 of the 555.
+
+## 6. Starting in KiCad
+
+Create a project called `Motor_PWM` and open the Schematic Editor. Press <kbd>A</kbd> to add the following symbols.
+
+| Component | Search in KiCad | Quantity |
+|---|---|---:|
+| 555 timer | `Timer:NE555P` | 1 |
+| MOSFET | `Transistor_FET:IRLZ44N` | 1 |
+| Resistors | `Device:R` | 4 |
+| Potentiometer | `Device:R_Potentiometer` | 1 |
+| Small signal diodes | `Diode:1N4148` | 2 |
+| Flyback diode | `Diode:1N5822` | 1 |
+| Capacitors | `Device:C` | 3 |
+| Electrolytic capacitor | `Device:C_Polarized` | 1 |
+| Connectors | `Connector_Generic:Conn_01x02` | 2 |
+| Power flags | `PWR_FLAG` | 2 |
+
+Press <kbd>E</kbd> to edit each component value. Set the values using the component table in section 2, then annotate the schematic.
+
+## 7. Building the schematic
+
+![Day 7 schematic showing the power input, 555 PWM oscillator and MOSFET driver](./images/07-motor-speed-controller/schematic.png)
+
+Use <kbd>W</kbd> for wires and <kbd>L</kbd> for net labels. Identical labels in the same sheet connect electrically even when separated visually.
+
+### Power supply
+
+1. Connect J1 pin 1 to VIN and pin 2 to GND.
+2. Connect C1 and C2 across VIN and GND. The positive lead of C1 goes to VIN.
+3. Add a power flag to both supply nets.
+
+### The 555 oscillator
+
+| U1 pin | Connection |
+|---|---|
+| 1 GND | GND |
+| 2 TRIG | TIMING |
+| 3 OUT | PWM |
+| 4 RESET | VIN |
+| 5 CONT | CTRL, C4 to GND |
+| 6 THRES | TIMING |
+| 7 DISCH | DISCH |
+| 8 VCC | VIN |
+
+4. Wire R1 between VIN and DISCH.
+5. Connect D1's anode to DISCH and its cathode to CHARGE (RV1 pin 1).
+6. Connect D2's cathode to DISCH and its anode to R2. Connect R2's other end to DISCHARGE (RV1 pin 3).
+7. Connect RV1 pin 2 (the wiper) to TIMING, and C3 between TIMING and GND.
+8. Connect C4 between CTRL and GND.
+
+### The motor driver
+
+9. Connect U1 pin 3 through R3 to Q1's gate. Add R4 between gate and GND.
+10. Connect Q1's source to GND and its drain to MOTOR_SW.
+11. Connect J2 pin 1 to VIN and J2 pin 2 to MOTOR_SW.
+12. Place D3 across the motor output: cathode at VIN, anode at MOTOR_SW.
+
+Check the pinout of the exact MOSFET you purchase. The reference IRLZ44N symbol uses pin 1 as gate, pin 2 as drain, and pin 3 as source.
+
+Run the Electrical Rules Checker. The reference schematic has zero ERC errors and warnings, but that does not establish that the circuit is electrically or thermally safe under load.
+
+## 8. Assigning footprints
+
+Open the Assign Footprints tool and match the physical parts you intend to buy.
+
+| Reference | KiCad footprint |
+|---|---|
+| U1 | `Package_DIP:DIP-8_W7.62mm` |
+| Q1 | `Package_TO_SOT_THT:TO-220-3_Vertical` |
+| R1–R4 | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal` |
+| RV1 | `Potentiometer_THT:Potentiometer_Bourns_PTV09A-1_Single_Vertical` |
+| D1, D2 | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` |
+| D3 | `Diode_THT:D_DO-201AD_P15.24mm_Horizontal` |
+| C1 | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` |
+| C2–C4 | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` |
+| J1, J2 | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal` |
+
+Check lead pitch, body dimensions, polarity, and mounting tabs against the actual manufacturer drawings. In particular, make sure the adjustable potentiometer is linear and its mechanical variant matches the footprint. Some KiCad installations do not have a 3D model for RV1, so the 3D view may show only its footprint and mounting holes. That does not mean the part should be omitted.
+
+## 9. Placing the components
+
+Open the PCB Editor and press <kbd>F8</kbd> to bring in the footprints. Draw a closed rectangular outline on **Edge.Cuts**. Our reference board is approximately 66 mm by 54 mm.
+
+Keep the high-current switching components together and the timing parts separate:
+
+- Put J1, the input terminal, at the top left and J2, the motor output, at the top right.
+- Place C1 and C2 near the input and timer supply; keep the decoupling loop as short as practical.
+- Arrange U1 centrally with the timing diodes and resistors to its left.
+- Place Q1 and D3 close to J2 to keep the switching-current loop compact.
+- Leave RV1 accessible from the board edge so the speed can be adjusted.
+- Keep component courtyards and terminal access clear.
+
+## 10. Routing the PCB
+
+![Routed two-layer Day 7 motor controller PCB showing wide supply and motor traces and narrower timing traces](./images/07-motor-speed-controller/pcb-routed.png)
+
+This design uses **0.8 mm traces for power and motor-current connections** and **0.3 mm for timing and gate signals** as a starting point. These widths are not a universal current rating: actual safe trace current depends on copper thickness, length, temperature rise, ambient conditions and manufacturing rules.
+
+Route the VIN path to the motor terminal and the switched motor return to Q1 with wide traces. Route the ground return from Q1 back to J1 using a wide, low-resistance path. Keep the flyback diode close to the motor switching loop. The small timing traces around U1 can be narrower.
+
+Use <kbd>X</kbd> to route tracks, and use the back copper layer or vias when crossing another net. Through-hole pads can connect both layers directly. Keep motor-current loops away from the sensitive TIMING node to reduce noise.
+
+Add labels on the front silkscreen for input polarity, motor polarity, SPEED, and the project name. Keep all text legible and away from pads.
+
+## 11. Final checks and testing
+
+The reference PCB has zero unrouted connections, and the schematic-to-PCB net comparison matched all 40 electrical pin connections. The full final PCB design-rule check and physical testing have not been verified, however.
+
+Run the Design Rules Checker (DRC) and resolve any clearance, outline, silkscreen, and connectivity errors. Open the 3D Viewer and inspect the board from several angles. If you plan to fabricate it, generate Gerber and drill files and check them in a Gerber viewer before placing an order.
+
+> **Heads up:** This is an educational reference design, not a tested motor controller. It has no onboard fuse or reverse-polarity protection. Use a regulated, current-limited 9–12 V supply and a matching low-current brushed DC motor. Complete DRC and prototype testing before fabrication or normal use.
+
+Start testing with the motor disconnected. With power off, inspect soldering and component orientation and check for a short between VIN and GND. Turn on a current-limited supply, verify the PWM signal and gate voltage with an oscilloscope, then turn off the power before connecting the motor. Start again with a conservative current limit and watch for unexpected current or heating. Disconnect power if something is wrong.
+
+## Bonus challenges
+
+- Measure the duty cycle at three positions on the potentiometer and compare it with the calculated ideal values.
+- Change C3 to adjust the PWM frequency, then measure the result with an oscilloscope.
+- Experiment with a more compact layout while keeping the high-current and timing paths separate.
+- Design a future revision with reverse-polarity protection, a fuse, and test points.
+
+## What you've learned
+
+- How PWM duty cycle can control a motor's average power.
+- How a 555 timer can use separate diode-steered charge and discharge paths.
+- How to use a MOSFET as a low-side switch and a flyback diode for an inductive load.
+- How to select matching through-hole footprints and position power components.
+- How to route power and signal traces differently and verify a two-layer PCB.
+
+See you on Day 8!
