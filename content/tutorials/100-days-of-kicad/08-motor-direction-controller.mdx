@@ -1,0 +1,192 @@
+---
+title: Bidirectional DC Motor Controller PCB in KiCad
+summary: Build a two-direction brushed DC motor controller using an L293D H-bridge, a DPDT switch, and a PWM enable input. Learn how to reverse a motor, separate logic and motor power, and route a two-layer PCB.
+seoTitle: Bidirectional DC Motor Controller PCB in KiCad | Equal Horizons
+seoDescription: Design an L293D H-bridge motor direction controller in KiCad with a DPDT switch, PWM enable, separate power supplies, and a complete two-layer PCB.
+socialImage: images/08-motor-direction-controller/3d-render.jpg
+socialImageAlt: Three-dimensional view of the Equal Horizons Day 8 L293D motor direction controller PCB
+---
+
+<p className="lesson-author">By Mithilessh Saai Bhasker</p>
+
+## 1. What are we building?
+
+Welcome to Day 8! Yesterday, we used a 555 timer and a MOSFET to control how fast a DC motor spins. Today, we're taking things a step further: how do we make the same motor spin in both directions without physically swapping its wires?
+
+We'll build a **bidirectional DC motor controller** using an L293D H-bridge IC. A slide switch selects the direction, and an enable header lets us turn the motor on and off or control it with a compatible PWM signal.
+
+![3D render of the Day 8 bidirectional DC motor controller PCB](./images/08-motor-direction-controller/3d-render.jpg)
+
+This design uses a regulated 5 V logic supply and a separate 5–9 V motor supply, with a shared ground. It is intended for a small, low-current brushed DC motor, not a high-current robotics motor driver.
+
+[Download the complete Day 8 KiCad project (ZIP)](/downloads/100-days-of-kicad/day-08-motor-direction.zip)
+
+## 2. Meet the cast
+
+| Component | Reference | Quantity | Value or type |
+|---|---|---:|---|
+| Quad half-H-bridge driver | U1 | 1 | L293DNE, DIP-16 |
+| DPDT slide switch | SW1 | 1 | E-Switch EG2219, ON-ON |
+| Pull-down resistors | R1–R3 | 3 | 10 kΩ, 1/4 W |
+| Ceramic bypass capacitors | C1, C2 | 2 | 100 nF |
+| Bulk capacitor | C3 | 1 | 100 µF, 25 V electrolytic |
+| Screw terminal blocks | J1, J2, J4 | 3 | 2-pin, 5.08 mm pitch |
+| Enable/PWM header | J3 | 1 | 1x3, 2.54 mm pitch |
+
+You'll also need a 2.54 mm jumper shunt, a small brushed DC motor, current-limited DC supplies, and connecting wires. Use the exact EG2219 switch or verify both the footprint and pinout of any replacement.
+
+## 3. What is an H-bridge?
+
+A brushed DC motor changes direction when the voltage across its two terminals reverses. An H-bridge allows us to do this electronically using four switching elements arranged around a load.
+
+Imagine the motor in the middle of the letter H. Turning on one diagonal pair of switches sends current through the motor in one direction. Turning on the opposite diagonal pair reverses that current. The two switches on the same side must not be shorted together across the supply.
+
+The L293D contains four half-bridges, which can control two motors. We'll use two half-bridges as a single full H-bridge; the other two are disabled. The L293D also includes clamp diodes to help manage inductive voltage transients.
+
+The control inputs determine the motor state:
+
+| EN | IN1 | IN2 | Motor state |
+|---|---|---|---|
+| 0 | X | X | Disabled / coast |
+| 1 | 1 | 0 | Direction A |
+| 1 | 0 | 1 | Direction B |
+| 1 | 0 | 0 | Brake, both outputs low |
+| 1 | 1 | 1 | Brake, both outputs high |
+
+X means the input can be either high or low. Which direction is clockwise depends on how the motor leads are connected.
+
+The L293D is a bipolar driver, so its output has a noticeable voltage drop. The motor won't receive the full supply voltage, and the driver dissipates heat. Read the [L293D datasheet](https://www.ti.com/lit/ds/symlink/l293d.pdf) before choosing a motor.
+
+## 4. How does our circuit work?
+
+SW1 is a **double-pole, double-throw (DPDT)** switch. Its two poles move together, so one input goes high while the other goes low. Reversing the switch reverses the two input signals and, when the bridge is enabled, the voltage polarity at the motor.
+
+R1 and R2 pull the direction inputs to ground whenever the switch contacts are open. R3 pulls EN low, leaving the motor disabled if nothing is connected to the enable header.
+
+J3 provides three pins: +5 V, EN, and GND. Short pins 1 and 2 with a jumper shunt to enable the motor continuously. Alternatively, remove the jumper and apply a compatible **0–5 V logic-level PWM signal** to pin 2, with the signal ground connected to pin 3. The duty cycle controls the portion of time the bridge is enabled.
+
+Do not connect the motor-power output of Day 7 or its 9–12 V 555 output directly to this enable input. That is not a compatible logic-level signal.
+
+C1 bypasses the 5 V logic rail, C2 bypasses the motor supply, and C3 provides local bulk capacitance on the motor supply. Both supplies share GND, but their positive rails must remain separate.
+
+## 5. Create the schematic in KiCad
+
+Start a new KiCad project and open the Schematic Editor. Press A to add the following symbols:
+
+| Component | Search for |
+|---|---|
+| Motor driver | `Driver_Motor:L293D` |
+| DPDT switch | `Switch:SW_DPDT_x2` |
+| Resistors | `Device:R` |
+| Ceramic capacitors | `Device:C` |
+| Electrolytic capacitor | `Device:C_Polarized` |
+| Two-pin connectors | `Connector_Generic:Conn_01x02` |
+| Three-pin header | `Connector_Generic:Conn_01x03` |
+| Power flags | `power:PWR_FLAG` |
+
+Place both units (A and B) of SW1. Together they represent the six pins of one physical switch, not two switches. Set the values, annotate the schematic, and use net labels such as +5V, VMOT, IN1, IN2, EN, M1, M2, and GND to keep the sheet readable.
+
+![Completed Day 8 schematic exported from KiCad](./images/08-motor-direction-controller/schematic.png)
+
+## 6. Wire everything up
+
+Start with the power inputs and connectors.
+
+| Connector | Pin 1 | Pin 2 | Pin 3 |
+|---|---|---|---|
+| J1 — Logic supply | +5V | GND | — |
+| J2 — Motor supply | VMOT (5–9 V) | GND | — |
+| J3 — Enable/PWM | +5V | EN | GND |
+| J4 — Motor output | M1 | M2 | — |
+
+Connect the L293D pins as follows:
+
+| U1 pin | Connection |
+|---|---|
+| 1 (1,2EN) | EN |
+| 2 (1A) | IN1 |
+| 3 (1Y) | M1 |
+| 4, 5 | GND |
+| 6 (2Y) | M2 |
+| 7 (2A) | IN2 |
+| 8 (VCC2) | VMOT |
+| 9 (3,4EN) | GND |
+| 10 (3A) | GND |
+| 11 (3Y) | No connect |
+| 12, 13 | GND |
+| 14 (4Y) | No connect |
+| 15 (4A) | GND |
+| 16 (VCC1) | +5V |
+
+Connect SW1 pins 1 and 6 to +5V, pins 3 and 4 to GND, pin 2 to IN1 and pin 5 to IN2. This cross-wiring produces complementary logic signals as the switch moves.
+
+- R1: IN1 to GND.
+- R2: IN2 to GND.
+- R3: EN to GND.
+- C1: +5V to GND.
+- C2: VMOT to GND.
+- C3: positive to VMOT, negative to GND.
+
+Add PWR_FLAG symbols to +5V, VMOT, and GND so KiCad knows that the external supplies provide power. Mark the unused outputs with no-connect flags. Run the Electrical Rules Checker before moving on.
+
+## 7. Assign the footprints
+
+Open the footprint assignment tool and assign these standard through-hole footprints:
+
+| Reference | Footprint |
+|---|---|
+| U1 | `Package_DIP:DIP-16_W7.62mm` |
+| SW1 | `Button_Switch_THT:SW_E-Switch_EG2219_DPDT_Angled` |
+| R1–R3 | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal` |
+| C1–C2 | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` |
+| C3 | `Capacitor_THT:CP_Radial_D6.3mm_P2.50mm` |
+| J1, J2, J4 | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal` |
+| J3 | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` |
+
+Before ordering components, compare the footprint dimensions and numbered pins against the actual parts. In particular, check the switch's mechanical drawing and the bulk capacitor's diameter and lead spacing.
+
+## 8. Place the components
+
+Open the PCB Editor and update the PCB from the schematic. Draw a rectangular 62 × 52 mm board outline on Edge.Cuts.
+
+Place U1 centrally, keep the input connectors and enable header accessible, and make sure SW1 can be operated from the board edge. Position the bypass capacitors close to the relevant supply pins, and put the bulk capacitor near the motor power path.
+
+Keep the motor connection and logic connections clearly identified on the silkscreen. Double-check pin 1 on U1 and the positive terminal of C3.
+
+## 9. Route the PCB
+
+Use two copper layers. Separate the motor-current paths from the low-current control signals wherever possible.
+
+- Route VMOT, M1, and M2 with 0.65 mm traces.
+- Use 0.50 mm traces for +5V and GND power connections.
+- Use 0.32 mm traces for the logic inputs and enable signal.
+- Add GND copper zones on both layers and refill them with B.
+- Keep the motor power loop compact and connect all of the L293D ground pins.
+
+![Completed two-layer PCB layout exported from KiCad](./images/08-motor-direction-controller/pcb-layout.png)
+
+The finished board uses two vias. These trace widths are design choices for this educational prototype, not a guaranteed current or temperature rating.
+
+## 10. Verify and test
+
+The downloadable KiCad 10 project was checked with ERC and DRC: **0 electrical-rule errors or warnings, 0 design-rule violations, and 0 unconnected items**. The schematic nets and numbered PCB pads were also cross-checked. It includes the editable schematic, board, and Gerber/drill manufacturing files.
+
+The board has not been physically assembled or bench-tested. Before powering a prototype:
+
+1. Inspect the board for solder bridges, reversed components, and incorrectly oriented connectors.
+2. With power off, leave the enable jumper removed and connect regulated 5 V logic power, the matching motor supply, and a small brushed motor.
+3. Start with current-limited supplies and a motor whose stall current is comfortably below the driver's 600 mA per-channel rating (for example, 300 mA or less). Monitor the driver's temperature.
+4. Install the enable jumper with power off, then power up and observe the direction.
+5. Disable the bridge and allow the motor to stop before changing the direction switch. Enable it again to test the opposite direction.
+
+Disconnect power before changing wiring or the jumper. This board has no reverse-polarity protection or fuse; verify power polarity and use an appropriate current limit.
+
+## 11. Bonus challenges
+
+- Replace the direction switch with two microcontroller GPIO signals and implement safe direction changes in software.
+- Experiment with a 0–5 V logic-level PWM signal at EN and observe how duty cycle affects motor speed under different loads.
+- Adapt the circuit to use the second pair of half-bridges for a second small motor.
+
+Today, we learned how an H-bridge reverses the voltage across a motor, how a DPDT switch creates complementary inputs, and how to route separate logic and motor supplies. We also practiced working with multi-unit symbols and using ground pours in a practical two-layer PCB.
+
+See you on Day 9!
