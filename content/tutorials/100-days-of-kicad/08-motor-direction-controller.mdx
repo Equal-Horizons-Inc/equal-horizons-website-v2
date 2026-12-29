@@ -19,8 +19,6 @@ We'll build a **bidirectional DC motor controller** using an L293D H-bridge IC. 
 
 This design uses a regulated 5 V logic supply and a separate 5–9 V motor supply, with a shared ground. It is intended for a small, low-current brushed DC motor, not a high-current robotics motor driver.
 
-[Download the complete Day 8 KiCad project (ZIP)](/downloads/100-days-of-kicad/day-08-motor-direction.zip)
-
 ## 2. Meet the cast
 
 | Component | Reference | Quantity | Value or type |
@@ -163,13 +161,13 @@ Use two copper layers. Separate the motor-current paths from the low-current con
 - Add GND copper zones on both layers and refill them with B.
 - Keep the motor power loop compact and connect all of the L293D ground pins.
 
-![Completed two-layer PCB layout exported from KiCad](./images/08-motor-direction-controller/pcb-layout.png)
+![Two-layer PCB routing exported from KiCad with copper pours hidden for clarity](./images/08-motor-direction-controller/pcb-layout.png)
 
 The finished board uses two vias. These trace widths are design choices for this educational prototype, not a guaranteed current or temperature rating.
 
 ## 10. Verify and test
 
-The downloadable KiCad 10 project was checked with ERC and DRC: **0 electrical-rule errors or warnings, 0 design-rule violations, and 0 unconnected items**. The schematic nets and numbered PCB pads were also cross-checked. It includes the editable schematic, board, and Gerber/drill manufacturing files.
+The completed KiCad 10 design was checked with ERC and DRC: **0 electrical-rule errors or warnings, 0 design-rule violations, and 0 unconnected items**. The schematic nets and numbered PCB pads were also cross-checked.
 
 The board has not been physically assembled or bench-tested. Before powering a prototype:
 
