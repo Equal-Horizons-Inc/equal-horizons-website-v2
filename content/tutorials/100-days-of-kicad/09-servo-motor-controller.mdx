@@ -1,0 +1,302 @@
+---
+title: Servo Motor Position Controller PCB in KiCad
+summary: Design a 5 V servo controller using a CMOS 555 timer, an adjustable charge path, and a three-pin servo header. Learn pulse width, timing capacitors, diode steering, and routing a two-layer PCB.
+seoTitle: Servo Motor Position Controller PCB in KiCad | Equal Horizons
+seoDescription: Build an adjustable TLC555 servo position controller in KiCad. Learn hobby servo pulse timing, potentiometers, power decoupling, schematic wiring, footprints, and PCB routing.
+socialImage: images/09-servo-motor-controller/3d-render.jpg
+socialImageAlt: Three-dimensional KiCad view of the Equal Horizons Day 9 servo motor position controller PCB
+---
+
+<p className="lesson-author">By Mithilessh Saai Bhasker</p>
+
+## 1. What are we building?
+
+Welcome to Day 9! In Day 7, we learned how to change the speed of a DC motor using PWM. In Day 8, we used an H-bridge to reverse a motor. Today, we're going to control something a little different: the **position of a hobby servo motor**.
+
+Rather than using a microcontroller to generate a servo control signal, we'll build an adjustable pulse generator using a CMOS 555 timer. Turn a trimmer potentiometer to change the pulse width and tell the servo which position to move toward. A three-pin connector provides power, ground, and the control signal, and a separate test pin lets us measure the waveform.
+
+![Day 9 servo controller PCB in the KiCad 3D Viewer](./images/09-servo-motor-controller/3d-render.jpg)
+
+This is a 5 V educational controller for a small positional hobby servo, such as a compatible SG90-style micro servo. It is not a general-purpose high-current servo driver. Always check the particular servo's supply voltage, current requirements, signal voltage and pulse-width range.
+
+## 2. Meet the cast
+
+| Component | Reference | Quantity | Value or type |
+|---|---|---:|---|
+| CMOS 555 timer | U1 | 1 | TLC555CP, DIP-8 |
+| Timing resistor | R1 | 1 | 10 kΩ |
+| Timing resistor | R2 | 1 | 270 kΩ |
+| Output series resistor | R3 | 1 | 220 Ω |
+| Linear trimmer potentiometer | RV1 | 1 | 10 kΩ, Bourns 3296W |
+| Small-signal diode | D1 | 1 | 1N4148 |
+| Timing capacitor | C1 | 1 | 100 nF, preferably a stable low-tolerance part |
+| Control-pin capacitor | C2 | 1 | 10 nF |
+| Supply bypass capacitor | C3 | 1 | 100 nF |
+| Bulk capacitor | C4 | 1 | 470 µF, 10 V electrolytic |
+| Power input terminal | J1 | 1 | 2-pin, 5.08 mm pitch |
+| Servo header | J2 | 1 | 1x3, 2.54 mm pitch |
+| Scope test pin | J3 | 1 | 1x1, 2.54 mm pitch |
+
+You'll also need a small compatible positional servo, a regulated current-limited 5 V supply capable of supplying its stall current, and preferably an oscilloscope or logic analyzer to measure the output before connecting the servo.
+
+## 3. What is a hobby servo?
+
+A positional hobby servo is more than a motor. Inside its case is a DC motor, a reduction gear train, a position sensor, and a feedback controller. Its electronics compare the desired position with the measured position and drive the motor until it reaches the target.
+
+Most conventional hobby servos have three wires:
+
+| Connection | Common wire colors | Purpose |
+|---|---|---|
+| Ground | Brown or black | Common electrical reference |
+| Power | Red | Supplies the servo's internal electronics and motor |
+| Signal | Orange, yellow, or white | Carries the position command |
+
+The wire colors and pin order are not universal, so verify the specific servo before plugging it in.
+
+A continuous-rotation servo is different: its control signal typically commands speed and direction instead of an absolute position. For this lesson, use a **positional servo**.
+
+## 4. PWM isn't always about duty cycle
+
+In our Day 7 circuit, duty cycle determined how much of each period a motor received power. Today, the pulse signal goes to a servo's internal control electronics. The duration of each high pulse carries the command; the signal wire does not power the motor.
+
+A conventional hobby servo often accepts a high pulse of approximately 1–2 ms, repeated about every 20 ms (50 Hz). Different models may have different limits, so these are starting points rather than guaranteed endpoints.
+
+| High pulse width | Duty cycle at 20 ms | Typical command |
+|---|---:|---|
+| 1.0 ms | 5% | Toward one side |
+| 1.5 ms | 7.5% | Around center |
+| 2.0 ms | 10% | Toward the other side |
+
+The following timing diagram illustrates a nominal 20 ms period. The high pulse is deliberately exaggerated here for readability.
+
+```text
+          High pulse
+       ┌─────┐                    ┌─────┐
+       │     │                    │     │
+───────┘     └────────────────────┘     └────
+       |<--->|                    |
+        tHIGH                     |
+       |<-------- period -------->|
+                 about 20 ms
+```
+
+The duty cycle is still calculated the same way:
+
+$$
+D = \frac{t_{HIGH}}{T}\times 100\%
+$$
+
+At a 20 ms period, a 1.5 ms pulse has a duty cycle of 7.5%. But changing the period without changing the pulse width is not the same as commanding a new position. The servo primarily interprets the pulse duration, and needs the repetition rate to remain within its accepted range.
+
+Do not assume that a 1–2 ms range gives exactly 0–180 degrees on every servo. Measure and calibrate your particular model, and avoid driving it against its mechanical stops.
+
+## 5. How does our 555 generate a servo pulse?
+
+We are using the TLC555, a CMOS version of the familiar 555 timer. It operates from our regulated 5 V supply and has a rail-to-rail logic output. See the [TLC555 datasheet](https://www.ti.com/product/TLC555) for the component's operating characteristics.
+
+Inside the timer, the timing capacitor is monitored at approximately one-third and two-thirds of the supply voltage. At 5 V, those thresholds are about 1.67 V and 3.33 V.
+
+Pins 2 and 6 share the TIMING node, connected to C1. Pin 7 is the DISCH node. R1 and RV1 form the adjustable charging resistance, while R2 and D1 provide the two timing paths.
+
+### When the output is high
+
+- The internal discharge switch is off.
+- C1 charges from +5 V through R1 and RV1, then through D1 toward TIMING.
+- D1 conducts in the charging direction and provides a much lower-resistance path than R2.
+- When TIMING reaches the upper threshold, the timer output goes low.
+
+### When the output is low
+
+- The internal discharge switch pulls DISCH toward ground.
+- D1 is reverse-biased, so C1 discharges through R2 into pin 7.
+- Once TIMING falls to the lower threshold, the output switches high and the cycle repeats.
+
+The 10 kΩ fixed resistor R1 prevents the charging resistance from falling to zero. RV1 is wired as a variable resistor, with its wiper tied to one end of the resistive element. Changing RV1 adjusts the charge time without directly changing the main discharge resistance.
+
+### Estimating the timing
+
+The low interval can be estimated using the familiar 555 RC expression:
+
+$$
+t_{LOW}\approx 0.693R_2C_1
+$$
+
+Using R2 = 270 kΩ and C1 = 100 nF:
+
+$$
+t_{LOW}\approx 0.693(270000)(100\times10^{-9})\approx18.7\text{ ms}
+$$
+
+For the charging resistance, R1 is fixed at 10 kΩ and RV1 adds up to approximately 10 kΩ. Unlike the ideal no-diode RC equation, charging through D1 reduces the effective charging voltage. Using an illustrative forward drop of 0.5 V gives:
+
+$$
+t_{HIGH}\approx R_{charge}C_1\ln\left(\frac{4.5-1.67}{4.5-3.33}\right)
+$$
+
+This gives roughly 0.9–1.8 ms across a nominal 10–20 kΩ charge resistance. The real diode voltage changes with current and temperature; R2 also provides a parallel charge path. Consequently, this is an approximate calculation, not an exact pulse specification.
+
+With a high interval of approximately 1–2 ms and a low interval of about 18.7 ms, the repetition rate will be near 50 Hz:
+
+$$
+f=\frac{1}{t_{HIGH}+t_{LOW}}\approx48\text{–}51\text{ Hz}
+$$
+
+Use a scope to measure both pulse width and repetition rate with the servo disconnected. Component tolerances, the actual discharge voltage and the diode's characteristics can shift the range. Adjust or select timing components if your particular servo requires a different range.
+
+## 6. Starting in KiCad
+
+Create a project called `Day_09_Servo_Controller` and open the Schematic Editor. Press <kbd>A</kbd> to add the symbols shown below.
+
+| Component | Search in KiCad | Quantity |
+|---|---|---:|
+| CMOS timer | `Timer:TLC555xP` | 1 |
+| Resistors | `Device:R` | 3 |
+| Potentiometer | `Device:R_Potentiometer` | 1 |
+| Diode | `Device:D` | 1 |
+| Nonpolarized capacitors | `Device:C` | 3 |
+| Electrolytic capacitor | `Device:C_Polarized` | 1 |
+| Two-pin connector | `Connector_Generic:Conn_01x02` | 1 |
+| Three-pin connector | `Connector_Generic:Conn_01x03` | 1 |
+| Test pin connector | `Connector_Generic:Conn_01x01` | 1 |
+| Power flags | `power:PWR_FLAG` | 2 |
+
+The `TLC555xP` symbol represents the DIP-package CMOS 555 family. Set U1's value to TLC555CP, and use <kbd>E</kbd> to enter the other values from the component table. Annotate the schematic, and arrange it into sections for power input, the timing network, the 555, servo output, and decoupling.
+
+## 7. Building the schematic
+
+![Actual Day 9 KiCad schematic with the TLC555 pulse generator, timing components, servo connector, and decoupling](./images/09-servo-motor-controller/schematic.png)
+
+Use <kbd>W</kbd> to draw wires and <kbd>L</kbd> to place net labels. Identical local labels on the same sheet are electrically connected even when the symbols are far apart visually.
+
+### Power input and decoupling
+
+1. Connect J1 pin 1 to +5V and pin 2 to GND.
+2. Add power flags to +5V and GND to indicate that the rails are driven by an external supply.
+3. Connect C3 (100 nF) between +5V and GND, close to the timer's supply pins.
+4. Connect C4 (470 µF) between +5V and GND. Make sure its positive pin goes to +5V.
+
+The bulk capacitor helps provide local energy during short servo current transients. It cannot replace a correctly rated power supply. The 100 nF capacitor helps bypass fast disturbances at the timer.
+
+### The timer
+
+Wire the eight pins of U1 as follows:
+
+| TLC555 pin | Connection | Purpose |
+|---|---|---|
+| 1 GND | GND | Ground reference |
+| 2 TRIG | TIMING | Detects low timing voltage |
+| 3 OUT | OUT | Produces the control waveform |
+| 4 RESET | +5V | Keeps the timer enabled |
+| 5 CONT | CTRL | Control-voltage bypass |
+| 6 THRES | TIMING | Detects high timing voltage |
+| 7 DISCH | DISCH | Internal discharge switch |
+| 8 VDD | +5V | Timer power |
+
+Connect C2 (10 nF) from CTRL to GND and C1 (100 nF) from TIMING to GND.
+
+### Timing network
+
+1. Connect R1 pin 1 to +5V and its other pin to ADJ.
+2. Connect RV1 pin 1 to ADJ.
+3. Connect RV1 pins 2 and 3 together to DISCH. Pin 2 is the wiper.
+4. Connect R2 between DISCH and TIMING.
+5. Connect D1's anode (pin 2) to DISCH and its cathode (pin 1) to TIMING. The cathode is the banded end on the real diode.
+
+This diode orientation is important. If reversed, the fast-charge and slow-discharge behavior will no longer work as designed.
+
+### Servo output and test pin
+
+Connect R3 between the timer's OUT net and a new net called SERVO. This resistor is in series with the logic signal, not with the servo's power supply.
+
+| Connector | Pin 1 | Pin 2 | Pin 3 |
+|---|---|---|---|
+| J1 — Power | +5V | GND | — |
+| J2 — Servo | GND | +5V | SERVO |
+| J3 — Test | SERVO | — | — |
+
+J3 lets you probe the control waveform without removing the servo connector. Connect your instrument's ground reference to GND. The servo's power pins remain connected directly to the regulated supply; only its high-impedance control input connects to SERVO.
+
+Run the Electrical Rules Checker and resolve any errors or warnings before moving onto the PCB. The reference schematic reported zero ERC errors and warnings.
+
+## 8. Assigning footprints
+
+Open the Assign Footprints tool and match each symbol to the physical part you plan to use.
+
+| Reference | KiCad footprint |
+|---|---|
+| U1 | `Package_DIP:DIP-8_W7.62mm` |
+| R1–R3 | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal` |
+| RV1 | `Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical` |
+| D1 | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` |
+| C1–C3 | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm` |
+| C4 | `Capacitor_THT:CP_Radial_D10.0mm_P5.00mm` |
+| J1 | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal` |
+| J2 | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` |
+| J3 | `Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical` |
+
+Before ordering parts, check lead pitch, body diameter, package dimensions and pin numbering against the manufacturer's mechanical drawings. In particular, verify that your 470 µF capacitor fits the 10 mm footprint and that the 10 kΩ trimmer has the correct pin arrangement. Stable film or ceramic timing capacitors are useful, but their actual package must match the assigned footprint.
+
+## 9. Placing the components
+
+Open the PCB Editor and press <kbd>F8</kbd> to update the PCB from the schematic. Draw a closed rectangle on the **Edge.Cuts** layer; the reference board is 65 mm by 49 mm.
+
+- Place J1 at the upper left so the regulated power supply can be connected easily.
+- Place the bulk capacitor C4 near the input and keep C3 near the 555 supply pins.
+- Position U1 near the center.
+- Place R1, R2, D1, C1 and RV1 toward the left around the timing circuit.
+- Keep RV1 accessible for adjustment.
+- Place R3 and the servo header J2 on the right side.
+- Position the scope test pin J3 above J2, where a probe can reach it.
+- Leave clear space around component courtyards, connectors, and the trimmer adjustment screw.
+
+Add the board title and useful connector labels, including 5V, GND, TEST, PULSE and G/5V/S. Check that pin labels correspond exactly to the footprints and the schematic.
+
+## 10. Routing the PCB
+
+![Actual Day 9 KiCad PCB routing, showing front and back copper tracks, footprints and pad labels](./images/09-servo-motor-controller/pcb-layout.png)
+
+Our reference board uses two copper layers, with front copper shown in red and back copper in blue. The +5V and GND connections are routed with 0.65 mm traces, while the timer and signal connections use 0.32 mm traces.
+
+Use <kbd>X</kbd> to start routing a track from a pad. Route the power and ground connections with wider tracks, and keep the timing lines as short and direct as practical. Through-hole pads connect both copper layers; use the back layer or vias when a route must cross another net.
+
+The servo draws changing current from the supply as it moves or holds a load. Keep its supply and ground paths low resistance, avoid routing noisy power paths right alongside the TIMING node, and make the decoupling connections short. The trace widths used here are not a guaranteed current rating. A larger servo or a more demanding load would need a power path designed for its actual stall current and temperature rise.
+
+If you add a ground pour to your own board, check that it connects the ground pads correctly and refill the zone with <kbd>B</kbd>. The shown reference uses routed connections.
+
+## 11. Final checks and testing
+
+The reference schematic passed KiCad ERC with zero errors and warnings. The schematic and PCB netlists matched across all 33 electrical pads, and the routed pad endpoints were independently checked for connectivity. The full PCB design-rule check has not been confirmed, and the circuit has not been physically bench-tested.
+
+Run DRC in KiCad and resolve all clearance, courtyard, routing, and silkscreen issues before fabrication. Open the 3D Viewer and inspect the actual component models, the capacitor polarity, orientation of the DIP-8 timer, diode bands and header access.
+
+> **Heads up:** This is an educational prototype. It has no onboard fuse or reverse-polarity protection. Verify the 5 V supply and servo compatibility, and complete DRC and prototype testing before normal use.
+
+### First power-up
+
+1. With the power off and with no servo connected, inspect all solder joints and check that +5V is not shorted to GND.
+2. Connect a regulated, current-limited 5 V supply to J1.
+3. Connect an oscilloscope ground clip to GND and its probe to J3.
+4. Measure the waveform. Aim for approximately 1.5 ms at the neutral adjustment position and a repetition rate compatible with your servo.
+5. Adjust RV1 across the intended usable range and record the shortest and longest measured pulses.
+6. Turn off power and connect the servo with the correct GND, +5V and signal order.
+7. Remove any mechanical load or linkage for the first test, power up with an appropriate current limit, and adjust RV1 slowly. Stop if the servo hits an end stop, draws unexpected current, or heats excessively.
+
+Never assume a wider pulse range is safe simply because a servo moves farther. Its internal feedback may continue trying to drive it against a mechanical limit.
+
+## Bonus challenges
+
+- Measure the high pulse width at three trimmer positions and compare the results to your estimated RC timing.
+- Measure how much the period changes as you adjust RV1 and explain why this analog circuit doesn't keep an exactly constant frequency.
+- Try a different timing capacitor or resistor value in a future revision and estimate its effect before changing components.
+- Design a revised PCB with a larger adjustment knob, dedicated test points for timing and ground, and input protection.
+- Compare this analog pulse generator with a microcontroller-based servo signal that can program pulse widths more precisely.
+
+## What you've learned
+
+- How a positional hobby servo uses a pulse width to determine its target position.
+- Why servo-control pulses differ from direct PWM motor-power control.
+- How a CMOS 555, a diode and a potentiometer create an adjustable timing circuit.
+- How decoupling and correctly sized power paths support a servo load.
+- How to wire, assign footprints, route and verify a two-layer PCB in KiCad.
+
+See you on Day 10!
