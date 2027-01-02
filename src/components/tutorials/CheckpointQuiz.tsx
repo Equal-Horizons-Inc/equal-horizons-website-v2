@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const questions = [
+const firstCheckpoint = [
   { prompt: "What does a schematic show?", choices: ["The physical shape of the finished board", "How the components are electrically connected", "The color of the PCB", "The order to solder components"], answer: 1 },
   { prompt: "What does a footprint describe?", choices: ["The component's job in the circuit", "The voltage of the power supply", "The path of a wire in the schematic", "The physical pads and space a component needs on the PCB"], answer: 3 },
   { prompt: "Which editor do you use to draw a circuit diagram?", choices: ["PCB Editor", "Gerber Viewer", "Schematic Editor", "3D Viewer"], answer: 2 },
@@ -35,9 +35,43 @@ const questions = [
   { prompt: "What is a Gerber file used for?", choices: ["Editing the circuit's logic", "Adding symbols to the schematic", "Changing a component's resistance", "Sharing the PCB manufacturing layers with a board fabricator"], answer: 3 },
 ];
 
+const secondCheckpoint = [
+  { prompt: "Which role does the Christmas tree play on its USB-C connection?", choices: ["Power source", "Power sink", "USB hub", "Host computer"], answer: 1 },
+  { prompt: "How did we wire the tree's CC pins?", choices: ["Tie both directly to ground", "Join them to VBUS", "Use one shared resistor", "Give each a separate 5.1 kΩ pull-down"], answer: 3 },
+  { prompt: "Which USB-C net feeds the tree's LED branches?", choices: ["VBUS", "CC1", "D+", "CC2"], answer: 0 },
+  { prompt: "Why give each parallel LED its own resistor?", choices: ["To raise the USB voltage", "To set the board shape", "To limit each branch's current independently", "To select plug orientation"], answer: 2 },
+  { prompt: "A 470 Ω resistor drops 3 V. About how much current flows through it?", choices: ["1.6 mA", "6.4 mA", "14 mA", "64 mA"], answer: 1 },
+  { prompt: "Which layer defines the Christmas tree's physical outline?", choices: ["F.Mask", "F.Cu", "F.Fab", "Edge.Cuts"], answer: 3 },
+  { prompt: "One tree LED fails open. What happens to the other parallel branches with a steady 5 V supply?", choices: ["They keep working", "They all go dark", "Their polarity flips", "They all receive twice the current"], answer: 0 },
+  { prompt: "What does the Day 7 speed knob primarily change?", choices: ["Motor winding resistance", "Supply polarity", "PWM duty cycle", "MOSFET pin order"], answer: 2 },
+  { prompt: "A motor is driven for 3 ms in every 12 ms cycle. What is the duty cycle?", choices: ["4%", "25%", "40%", "75%"], answer: 1 },
+  { prompt: "What switches the motor current on Day 7?", choices: ["The timing capacitor", "The potentiometer wiper", "The 555 reset pin", "The power MOSFET"], answer: 3 },
+  { prompt: "What does the flyback diode provide at switch-off?", choices: ["A path for winding current to keep flowing", "A second PWM output", "A constant gate voltage", "A way to reverse the motor"], answer: 0 },
+  { prompt: "Where does the flyback diode's cathode connect on the Day 7 board?", choices: ["MOSFET gate", "Ground", "Positive motor supply", "Timer threshold input"], answer: 2 },
+  { prompt: "Why use two steering diodes around the Day 7 potentiometer?", choices: ["To double the supply", "To steer charging and discharging through different paths", "To rectify mains AC", "To protect the connector from vibration"], answer: 1 },
+  { prompt: "Which path needs the most attention when sizing motor-current traces?", choices: ["The potentiometer wiper", "The timer reset input", "The timing capacitor lead", "The supply, motor, MOSFET and return loop"], answer: 3 },
+  { prompt: "Which current should you check before choosing a driver for a motor that might jam?", choices: ["LED current", "Timer supply current", "Motor stall current", "Average unloaded current only"], answer: 2 },
+  { prompt: "How does the Day 8 H-bridge reverse a brushed DC motor?", choices: ["It reverses the voltage across the motor", "It swaps the logic supply pins", "It increases the PWM frequency", "It changes the winding resistance"], answer: 0 },
+  { prompt: "Which L293D supply pin connects to VMOT?", choices: ["Pin 1", "Pin 8", "Pin 9", "Pin 16"], answer: 1 },
+  { prompt: "What does VCC1 power on the L293D?", choices: ["The motor windings directly", "The servo header", "The speed potentiometer", "The driver's logic"], answer: 3 },
+  { prompt: "With EN high, which input pair drives the motor opposite to IN1 high and IN2 low?", choices: ["Both high", "Both low", "IN1 low and IN2 high", "IN1 high and IN2 low"], answer: 2 },
+  { prompt: "What happens to the two L293D outputs when EN goes low?", choices: ["They enter a high-impedance state", "Both drive high", "Both drive low", "They swap voltages"], answer: 0 },
+  { prompt: "With EN high and both inputs low, what does the bridge do?", choices: ["Drives forward", "Drives both outputs low for braking", "Drives in reverse", "Disconnects both outputs"], answer: 1 },
+  { prompt: "How do we enable the Day 8 bridge continuously using J3?", choices: ["Short EN to ground", "Short the motor terminals", "Link +5 V and EN on pins 1 and 2", "Link +5 V and GND"], answer: 2 },
+  { prompt: "Why connect an external PWM generator's ground to J3 ground?", choices: ["To set the PWM frequency", "To reverse the bridge", "To raise VMOT", "To give EN a shared voltage reference"], answer: 3 },
+  { prompt: "What tells the Day 9 positional servo where to move?", choices: ["The duration of each high pulse", "The wire length", "The peak supply current", "The timing capacitor's polarity"], answer: 0 },
+  { prompt: "What frequency corresponds to a 20 ms period?", choices: ["20 Hz", "50 Hz", "100 Hz", "500 Hz"], answer: 1 },
+  { prompt: "Which pulse is a typical starting point for finding servo center?", choices: ["0.15 ms", "15 ms", "1.5 ms", "20 ms"], answer: 2 },
+  { prompt: "A pulse stays high for 1.5 ms every 20 ms. What is its duty cycle?", choices: ["1.5%", "3%", "15%", "7.5%"], answer: 3 },
+  { prompt: "What should you measure at the Day 9 test pin before attaching the servo?", choices: ["Pulse width and repetition period", "Motor stall current", "USB cable resistance", "PCB thickness"], answer: 0 },
+  { prompt: "Why keep the servo's power and ground tracks wide and short?", choices: ["To stretch each pulse", "To reduce voltage drops during current surges", "To increase the timer frequency", "To set the servo angle"], answer: 1 },
+  { prompt: "A servo strains at the end of its travel. What should you do first?", choices: ["Increase the pulse range", "Raise the supply voltage", "Switch off and narrow the travel range before retesting", "Fit a longer arm"], answer: 2 },
+];
+
 const letters = ["A", "B", "C", "D"];
 
-export default function CheckpointQuiz() {
+export default function CheckpointQuiz({ day = 5 }: { day?: 5 | 10 }) {
+  const questions = day === 10 ? secondCheckpoint : firstCheckpoint;
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);

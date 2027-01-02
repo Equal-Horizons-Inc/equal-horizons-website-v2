@@ -1,0 +1,84 @@
+---
+title: KiCad Checkpoint Quiz and Motor Polarity Tester
+summary: Review Days 6–9 with 30 interactive questions, then build a two-LED board that shows which motor output is positive before you connect a motor.
+seoTitle: "KiCad Day 10 Quiz and Motor Polarity Tester | Equal Horizons"
+seoDescription: Review USB-C, PWM, H-bridges and servo timing in 30 questions. Build a motor polarity tester in KiCad with two LEDs and one resistor.
+socialImage: images/10-checkpoint/3d-render.png
+socialImageAlt: KiCad 3D view of the motor polarity tester with a green LED beside A+ and a red LED beside B+
+---
+
+<p className="lesson-author">By Mithilessh Saai Bhasker</p>
+
+## Welcome to your second checkpoint
+
+Ten days in! We've lit up a USB-C Christmas tree, adjusted a motor's speed, reversed its direction and moved a servo. Here's a question about Day 8. If you unplug the motor and flip the direction switch, how can you tell whether the two outputs actually swapped polarity?
+
+We'll build a tiny board to answer that. First, let's see what you remember from Days 6–9.
+
+## The quiz
+
+Pick one answer for each of the 30 questions. You'll get feedback after each choice and a score at the end. Take your time and try again whenever you like.
+
+<CheckpointQuiz day={10} />
+
+## Optional bonus project: build a motor polarity tester
+
+Imagine you're holding a multimeter with the red probe on A and the black probe on B. A positive reading lights **D1 (green)** on our tester. A negative reading lights **D2 (red)**. A and B are the two motor outputs, so either one can be at the higher voltage.
+
+### Parts list
+
+| Reference | Component | Footprint |
+|---|---|---|
+| J1 | Two-position screw terminal, 5 mm pitch | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal` |
+| R1 | 1 kΩ, ¼ W resistor | `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal` |
+| D1 | Green 5 mm LED | `LED_THT:LED_D5.0mm` |
+| D2 | Red 5 mm LED | `LED_THT:LED_D5.0mm` |
+
+### Can you make one resistor work both ways?
+
+On Day 6, each LED on the tree had its own resistor. Here we can share one. The trick is to connect the LEDs across the same two points facing opposite ways. This is called an **antiparallel** connection.
+
+When A is positive, current flows from A through R1 and D1 to B. Reverse the supply and current flows from B through D2 and R1 to A. Either way, the lit LED has R1 in its path.
+
+Try the numbers at 5 V. If the lit LED drops 2 V, that leaves 3 V across R1. Divide 3 V by 1,000 Ω and you get **3 mA**. At 9 V the same estimate gives 7 mA. Pick LEDs that are visible at a few milliamps.
+
+### Your task
+
+1. In the Schematic Editor, place `Connector_Generic:Conn_01x02`, `Device:R` and two `Device:LED` symbols. Name J1 pins 1 and 2 `OUT_A` and `OUT_B` using net labels.
+2. Connect R1 between `OUT_A` and a new net called `LIMITED`. Join D1's anode and D2's cathode to `LIMITED`. Connect their other legs to `OUT_B`. The bar on each diode symbol marks its cathode.
+3. Assign the footprints above, run ERC and update the PCB from the schematic with <kbd>F8</kbd>. Draw a closed 43 mm × 27 mm outline on **Edge.Cuts** and clip the corners if you like.
+4. Face J1's wire openings toward the board edge. Place D1 above D2 and rotate D2 by 180° so the two square cathode pads sit on opposite sides. Label the LEDs **A +** and **B +** on the front silkscreen.
+5. Route all three nets. Try using 0.5 mm tracks and only the through-hole pads to change layers. Run DRC and open the 3D Viewer with <kbd>Alt</kbd> + <kbd>3</kbd> to check the labels and terminal access.
+
+<details>
+<summary>Show answer: schematic, routed PCB and 3D view</summary>
+
+![KiCad schematic showing D1 and D2 facing opposite directions between LIMITED and OUT_B, with R1 in series from OUT_A](./images/10-checkpoint/schematic.png)
+
+Follow the red front copper from J1 pin 1 through R1 to both right-hand LED pads. The blue back copper joins J1 pin 2 to both left-hand pads. Look closely at the square pads to see how the polarity changes between the two rows.
+
+![Routed Day 10 PCB showing the red front tracks and blue return track with the two LED cathodes on opposite sides](./images/10-checkpoint/routed-pcb.png)
+
+![KiCad 3D view with the screw terminal at the lower left, green D1 beside A+ and red D2 beside B+](./images/10-checkpoint/3d-render.png)
+
+</details>
+
+### Try it on the bench
+
+With power off, check the LED cathodes against the square pads and inspect the solder joints. Start with a current-limited 5 V DC supply. Switch the supply off before swapping the leads.
+
+| Terminal A | Terminal B | Expected result |
+|---|---|---|
+| +5 V | 0 V | Green D1 lights |
+| 0 V | +5 V | Red D2 lights |
+| 0 V | 0 V | Both stay dark |
+
+Now try the Day 8 board. With power off, disconnect the motor and the test supply. Wire **J4 M1 to A** and **J4 M2 to B**. Fit the Day 8 jumper across J3 pins 1 and 2 for continuous enable. Power the controller as you did on Day 8 and flip the direction switch. The lit LED should change colour.
+
+If both LEDs stay dark, measure the voltage **between A and B**. Both outputs could be high together or low together. Either way, the meter reads close to zero. Check the enable jumper and the two direction inputs before you start resoldering.
+
+### Bonus challenge
+
+Swap the two wires at J1 with the power off. Predict which colour you'll see for each switch position, then test your prediction. What else would you need to know to label the LEDs clockwise and anticlockwise?
+
+See you on Day 11!
